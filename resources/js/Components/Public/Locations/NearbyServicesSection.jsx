@@ -1,6 +1,7 @@
 import {
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    MapPin
 } from 'lucide-react';
 
 import {
@@ -16,7 +17,8 @@ export default function NearbyServicesSection({
     title,
     subtitle,
     items = [],
-    renderItem
+    renderItem,
+    showDistance = false
 }) {
 
     const scrollRef =
@@ -172,8 +174,21 @@ export default function NearbyServicesSection({
                                         *
                                         0.05
                                 }}
-                                className="w-[85%] shrink-0 snap-start sm:w-[48%] lg:w-[31%] xl:w-[23.5%]"
+                                className="relative w-[85%] shrink-0 snap-start sm:w-[48%] lg:w-[31%] xl:w-[23.5%]"
                             >
+
+                                {
+                                    showDistance
+                                    && item.distance_meters !== null
+                                    && item.distance_meters !== undefined
+                                    && Number.isFinite(Number(item.distance_meters))
+                                    && (
+                                        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 px-3 py-1 text-[11px] font-black text-white shadow-sm">
+                                            <MapPin size={11} className="text-emerald-400" />
+                                            {(Number(item.distance_meters) / 1000).toFixed(1)} km away
+                                        </div>
+                                    )
+                                }
 
                                 {
                                     renderItem(
