@@ -83,6 +83,7 @@ export default function LocationDetails({
         restaurants: [],
         guides: [],
         vehicles: [],
+        shops: [],
         shop_items: [],
     });
 
@@ -214,6 +215,7 @@ export default function LocationDetails({
                         restaurants: [],
                         guides: [],
                         vehicles: [],
+                        shops: [],
                         shop_items: [],
                     }
                 );
@@ -230,6 +232,7 @@ export default function LocationDetails({
                     restaurants: [],
                     guides: [],
                     vehicles: [],
+                    shops: [],
                     shop_items: [],
                 });
 
@@ -583,8 +586,12 @@ export default function LocationDetails({
                                     </p>
 
                                     <h2 className="mt-1 text-3xl font-black text-slate-900">
-                                        Location Map
+                                        Location &amp; Nearby Services Map
                                     </h2>
+
+                                    <p className="mt-2 text-sm text-slate-500">
+                                        Nearest accommodations, restaurants &amp; cafes, transport, and rental gear shops within 30 km (click any pin for rating &amp; distance).
+                                    </p>
 
                                 </div>
 
@@ -599,6 +606,52 @@ export default function LocationDetails({
                                     name={
                                         location.name
                                     }
+                                    nearbyMarkers={[
+                                        ...(bundle.accommodations ?? []).map(item => ({
+                                            id: item.id,
+                                            type: 'accommodation',
+                                            name: item.accommodation_name,
+                                            latitude: item.latitude,
+                                            longitude: item.longitude,
+                                            distance_meters: item.distance_meters,
+                                            rating: item.reviews_avg_rating,
+                                            reviews_count: item.reviews_count,
+                                            href: `/accommodations/${item.id}`,
+                                        })),
+                                        ...(bundle.restaurants ?? []).map(item => ({
+                                            id: item.id,
+                                            type: 'restaurant',
+                                            name: item.restaurant_name,
+                                            latitude: item.latitude,
+                                            longitude: item.longitude,
+                                            distance_meters: item.distance_meters,
+                                            rating: item.reviews_avg_rating,
+                                            reviews_count: item.reviews_count,
+                                            href: `/restaurants/${item.id}`,
+                                        })),
+                                        ...(bundle.vehicles ?? []).map(item => ({
+                                            id: item.id,
+                                            type: 'vehicle',
+                                            name: item.vehicle_make_model,
+                                            latitude: item.latitude,
+                                            longitude: item.longitude,
+                                            distance_meters: item.distance_meters,
+                                            rating: item.reviews_avg_rating,
+                                            reviews_count: item.reviews_count,
+                                            href: `/vehicles/${item.id}`,
+                                        })),
+                                        ...(bundle.shops ?? []).map(shop => ({
+                                            id: shop.id,
+                                            type: 'shop',
+                                            name: shop.shop_name,
+                                            latitude: shop.latitude,
+                                            longitude: shop.longitude,
+                                            distance_meters: shop.distance_meters,
+                                            rating: shop.items?.[0]?.reviews_avg_rating ?? 0,
+                                            reviews_count: shop.items?.[0]?.reviews_count ?? 0,
+                                            href: shop.items?.[0] ? `/shop-items/${shop.items[0].id}` : '/shop-items',
+                                        })),
+                                    ]}
                                 />
 
                             </section>
@@ -826,7 +879,7 @@ export default function LocationDetails({
                             </h2>
 
                             <p className="mt-3 max-w-3xl text-slate-500">
-                                Explore accommodations, restaurants & cafes, local guides, transport and rental gear within 30 km of this destination. Nearby services are ordered by customer ratings.
+                                Nearest accommodations, restaurants &amp; cafes, transport, and rental gear within 30 km — ranked by customer reviews &amp; distance. Local guides are matched by destinations they serve.
                             </p>
 
                         </div>
@@ -855,7 +908,8 @@ export default function LocationDetails({
 
                                         <NearbyServicesSection
                                             title="Places to Stay"
-                                            subtitle={`Accommodations suitable for your visit to ${location.name}.`}
+                                            subtitle={`Nearest accommodations around ${location.name}, ranked by reviews.`}
+                                            showDistance
                                             items={
                                                 bundle.accommodations
                                                 ??
@@ -881,7 +935,8 @@ export default function LocationDetails({
 
                                         <NearbyServicesSection
                                             title="Restaurants & Cafes"
-                                            subtitle={`Places to eat and grab coffee near ${location.name}.`}
+                                            subtitle={`Nearest places to eat and grab coffee around ${location.name}, ranked by reviews.`}
+                                            showDistance
                                             items={
                                                 bundle.restaurants
                                                 ??
@@ -906,8 +961,8 @@ export default function LocationDetails({
 
 
                                         <NearbyServicesSection
-                                            title="Local Guides"
-                                            subtitle="Experienced guides who can help you explore the destination."
+                                            title="Guides for This Destination"
+                                            subtitle={`Experienced guides who cover ${location.name}, ranked by reviews.`}
                                             items={
                                                 bundle.guides
                                                 ??
@@ -933,7 +988,8 @@ export default function LocationDetails({
 
                                         <NearbyServicesSection
                                             title="Transport"
-                                            subtitle="Vehicles suited to the destination and surrounding terrain."
+                                            subtitle="Nearest vehicles suited to the destination and terrain, ranked by reviews."
+                                            showDistance
                                             items={
                                                 bundle.vehicles
                                                 ??
@@ -959,7 +1015,8 @@ export default function LocationDetails({
 
                                         <NearbyServicesSection
                                             title="Rental Gear"
-                                            subtitle="Useful equipment available from nearby rental shops."
+                                            subtitle="Equipment available from the nearest rental shops, ranked by reviews."
+                                            showDistance
                                             items={
                                                 bundle.shop_items
                                                 ??
