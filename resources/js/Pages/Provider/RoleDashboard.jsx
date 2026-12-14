@@ -12,6 +12,7 @@ import {
     Car,
     MapPinned,
     Store,
+    UtensilsCrossed,
 } from 'lucide-react';
 
 
@@ -25,12 +26,20 @@ const ROLE_CONFIG = {
             'Manage your Guide listing, service details, locations, pricing and profile image.',
     },
 
-    hotel_owner: {
-        label: 'Hotel Management',
-        roleName: 'hotel_owner',
+    accommodation_owner: {
+        label: 'Accommodation Management',
+        roleName: 'accommodation_owner',
         icon: Building2,
         description:
-            'Create and manage the hotels belonging to your Hotel Owner profile.',
+            'Create and manage the accommodations belonging to your Accommodation Owner profile.',
+    },
+
+    restaurant_owner: {
+        label: 'Restaurants & Cafes Management',
+        roleName: 'restaurant_owner',
+        icon: UtensilsCrossed,
+        description:
+            'Create and manage the restaurants and cafes belonging to your Restaurant Owner profile.',
     },
 
     shop_owner: {

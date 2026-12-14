@@ -13,6 +13,7 @@ import {
     FileText,
     Hotel,
     Loader2,
+    UtensilsCrossed,
     Pencil,
     Search,
     Store,
@@ -76,34 +77,67 @@ const PROVIDER_CONFIG = {
     },
 
 
-    hotel_owners: {
+    accommodation_owners: {
 
         title:
-            'Hotel Owners',
+            'Accommodation Owners',
 
         roleName:
-            'hotel_owner',
+            'accommodation_owner',
 
         icon:
             Hotel,
 
         load:
             params =>
-                adminApi.hotelOwners(
+                adminApi.accommodationOwners(
                     params,
                 ),
 
         listingLabel:
-            'Hotels',
+            'Accommodations',
 
         listingRoute:
-            '/admin/hotels',
+            '/admin/accommodations',
 
         count:
             profile =>
-                profile.hotels_count
+                profile.accommodations_count
                 ??
-                profile.hotels?.length
+                profile.accommodations?.length
+                ??
+                0,
+    },
+
+
+    restaurant_owners: {
+
+        title:
+            'Restaurant Owners',
+
+        roleName:
+            'restaurant_owner',
+
+        icon:
+            UtensilsCrossed,
+
+        load:
+            params =>
+                adminApi.restaurantOwners(
+                    params,
+                ),
+
+        listingLabel:
+            'Restaurants & Cafes',
+
+        listingRoute:
+            '/admin/restaurants',
+
+        count:
+            profile =>
+                profile.restaurants_count
+                ??
+                profile.restaurants?.length
                 ??
                 0,
     },
@@ -1771,11 +1805,24 @@ function ListingPreview({
     if (
         roleName
         ===
-        'hotel_owner'
+        'accommodation_owner'
     ) {
 
         listings =
-            profile.hotels
+            profile.accommodations
+            ??
+            [];
+    }
+
+
+    if (
+        roleName
+        ===
+        'restaurant_owner'
+    ) {
+
+        listings =
+            profile.restaurants
             ??
             [];
     }
@@ -1905,12 +1952,24 @@ function listingName(
     if (
         roleName
         ===
-        'hotel_owner'
+        'accommodation_owner'
     ) {
 
-        return listing.hotel_name
+        return listing.accommodation_name
             ??
-            'Hotel';
+            'Accommodation';
+    }
+
+
+    if (
+        roleName
+        ===
+        'restaurant_owner'
+    ) {
+
+        return listing.restaurant_name
+            ??
+            'Restaurant';
     }
 
 
@@ -1962,7 +2021,11 @@ function listingSubtitle(
     if (
         roleName
         ===
-        'hotel_owner'
+        'accommodation_owner'
+        ||
+        roleName
+        ===
+        'restaurant_owner'
     ) {
 
         return listing.address

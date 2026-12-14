@@ -11,6 +11,7 @@ import {
     Eye,
     Hotel,
     Languages,
+    UtensilsCrossed,
     Loader2,
     Pencil,
     Plus,
@@ -141,38 +142,38 @@ const configs = {
     },
 
 
-    hotels: {
+    accommodations: {
 
         title:
-            'Hotels',
+            'Accommodations',
 
         singular:
-            'Hotel',
+            'Accommodation',
 
         icon:
             Hotel,
 
         providerLoader:
             params =>
-                adminApi.hotelOwners(
+                adminApi.accommodationOwners(
                     params,
                 ),
 
         list:
             params =>
-                adminApi.hotels(
+                adminApi.accommodations(
                     params,
                 ),
 
         show:
             id =>
-                adminApi.hotel(
+                adminApi.accommodation(
                     id,
                 ),
 
         create:
             formData =>
-                adminApi.createHotel(
+                adminApi.createAccommodation(
                     formData,
                 ),
 
@@ -181,22 +182,87 @@ const configs = {
                 id,
                 formData,
             ) =>
-                adminApi.updateHotel(
+                adminApi.updateAccommodation(
                     id,
                     formData,
                 ),
 
         destroy:
             id =>
-                adminApi.deleteHotel(
+                adminApi.deleteAccommodation(
                     id,
                 ),
 
         name:
             row =>
-                row.hotel_name
+                row.accommodation_name
                 ??
-                'Hotel',
+                'Accommodation',
+
+        subtitle:
+            row =>
+                row.address
+                ??
+                '—',
+    },
+
+
+    restaurants: {
+
+        title:
+            'Restaurants & Cafes',
+
+        singular:
+            'Restaurant / Cafe',
+
+        icon:
+            UtensilsCrossed,
+
+        providerLoader:
+            params =>
+                adminApi.restaurantOwners(
+                    params,
+                ),
+
+        list:
+            params =>
+                adminApi.restaurants(
+                    params,
+                ),
+
+        show:
+            id =>
+                adminApi.restaurant(
+                    id,
+                ),
+
+        create:
+            formData =>
+                adminApi.createRestaurant(
+                    formData,
+                ),
+
+        update:
+            (
+                id,
+                formData,
+            ) =>
+                adminApi.updateRestaurant(
+                    id,
+                    formData,
+                ),
+
+        destroy:
+            id =>
+                adminApi.deleteRestaurant(
+                    id,
+                ),
+
+        name:
+            row =>
+                row.restaurant_name
+                ??
+                'Restaurant',
 
         subtitle:
             row =>
@@ -1347,12 +1413,12 @@ export default function ManageEntities({
 
                 /*
                 |--------------------------------------------------------------------------
-                | HOTEL COLUMNS
+                | ACCOMMODATION COLUMNS
                 |--------------------------------------------------------------------------
                 */
 
                 if (
-                    entityType === 'hotels'
+                    entityType === 'accommodations'
                 ) {
 
                     baseColumns.push(
@@ -1366,6 +1432,60 @@ export default function ManageEntities({
                                     value
                                     ||
                                     '—',
+                        },
+
+
+                        {
+                            key: 'budget_tier',
+                            label: 'Budget Tier',
+
+                            render:
+                                value => (
+
+                                    <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">
+                                        {
+                                            pretty(
+                                                value,
+                                            )
+                                            ??
+                                            '—'
+                                        }
+                                    </span>
+                                ),
+                        },
+                    );
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | RESTAURANT COLUMNS
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    entityType === 'restaurants'
+                ) {
+
+                    baseColumns.push(
+
+                        {
+                            key: 'restaurant_type',
+                            label: 'Category',
+
+                            render:
+                                value => (
+
+                                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
+                                        {
+                                            pretty(
+                                                value,
+                                            )
+                                            ??
+                                            '—'
+                                        }
+                                    </span>
+                                ),
                         },
 
 
@@ -2116,11 +2236,40 @@ function ListingForm({
 
 
             {
-                type === 'hotels'
+                type === 'accommodations'
                 &&
                 (
 
-                    <HotelFields
+                    <AccommodationFields
+                        form={
+                            form
+                        }
+                        set={
+                            set
+                        }
+                        editingEntity={
+                            editingEntity
+                        }
+                        imagePreviews={
+                            imagePreviews
+                        }
+                        setPreviewsFromFiles={
+                            setPreviewsFromFiles
+                        }
+                        clearImagePreviews={
+                            clearImagePreviews
+                        }
+                    />
+                )
+            }
+
+
+            {
+                type === 'restaurants'
+                &&
+                (
+
+                    <RestaurantFields
                         form={
                             form
                         }
@@ -2565,11 +2714,11 @@ function GuideFields({
 
 /*
 |--------------------------------------------------------------------------
-| HOTEL FORM
+| ACCOMMODATION FORM
 |--------------------------------------------------------------------------
 */
 
-function HotelFields({
+function AccommodationFields({
     form,
     set,
     editingEntity,
@@ -2583,22 +2732,22 @@ function HotelFields({
         <>
 
             <SectionHeading
-                title="Hotel Details"
+                title="Accommodation Details"
             />
 
 
             <div className="grid gap-5 md:grid-cols-2">
 
                 <TextField
-                    label="Hotel Name *"
+                    label="Accommodation Name *"
                     value={
-                        form.hotel_name
+                        form.accommodation_name
                     }
                     required
                     onChange={
                         value =>
                             set(
-                                'hotel_name',
+                                'accommodation_name',
                                 value,
                             )
                     }
@@ -2809,12 +2958,12 @@ function HotelFields({
 
 
             <ListingImagesEditor
-                title="Hotel Images"
+                title="Accommodation Images"
                 max={5}
                 existingImages={
                     existingImagesForEntity(
                         editingEntity,
-                        'hotels',
+                        'accommodations',
                     )
                 }
                 previews={
@@ -2848,6 +2997,182 @@ function HotelFields({
                         );
                     }
                 }
+            />
+
+        </>
+    );
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| RESTAURANT FORM
+|--------------------------------------------------------------------------
+*/
+
+function RestaurantFields({
+    form,
+    set,
+    editingEntity,
+    imagePreviews,
+    setPreviewsFromFiles,
+    clearImagePreviews,
+}) {
+
+    return (
+
+        <>
+
+            <SectionHeading
+                title="Restaurant / Cafe Details"
+            />
+
+
+            <div className="grid gap-5 md:grid-cols-2">
+
+                <TextField
+                    label="Restaurant / Cafe Name *"
+                    value={form.restaurant_name}
+                    required
+                    onChange={value => set('restaurant_name', value)}
+                />
+
+                <SelectField
+                    label="Category *"
+                    value={form.restaurant_type}
+                    options={[
+                        ['restaurant', 'Restaurant'],
+                        ['cafe', 'Cafe'],
+                        ['local_eatery', 'Local Eatery'],
+                        ['bakery', 'Bakery'],
+                        ['street_food', 'Street Food'],
+                    ]}
+                    onChange={value => set('restaurant_type', value)}
+                />
+
+                <TextField
+                    label="Cuisine"
+                    value={form.cuisine}
+                    onChange={value => set('cuisine', value)}
+                />
+
+                <SelectField
+                    label="Budget Tier *"
+                    value={form.budget_tier}
+                    options={[
+                        ['budget', 'Budget'],
+                        ['mid_range', 'Mid Range'],
+                        ['luxury', 'Luxury'],
+                    ]}
+                    onChange={value => set('budget_tier', value)}
+                />
+
+                <NumberField
+                    label="Avg. Price Per Person (LKR) *"
+                    value={form.avg_price_per_person}
+                    required
+                    onChange={value => set('avg_price_per_person', value)}
+                />
+
+                <TextField
+                    label="Contact Number *"
+                    value={form.contact_number}
+                    required
+                    onChange={value => set('contact_number', value)}
+                />
+
+                <TextField
+                    label="WhatsApp Number"
+                    value={form.whatsapp_number}
+                    onChange={value => set('whatsapp_number', value)}
+                />
+
+                <TextField
+                    label="Email"
+                    type="email"
+                    value={form.email}
+                    onChange={value => set('email', value)}
+                />
+
+                <TextField
+                    label="Opening Time"
+                    type="time"
+                    value={form.opening_time}
+                    onChange={value => set('opening_time', value)}
+                />
+
+                <TextField
+                    label="Closing Time"
+                    type="time"
+                    value={form.closing_time}
+                    onChange={value => set('closing_time', value)}
+                />
+
+            </div>
+
+
+            <TextareaField
+                label="Description"
+                value={form.description}
+                onChange={value => set('description', value)}
+            />
+
+
+            <TextareaField
+                label="Address *"
+                value={form.address}
+                required
+                onChange={value => set('address', value)}
+            />
+
+
+            <div className="grid gap-3 sm:grid-cols-3">
+                <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <input
+                        type="checkbox"
+                        checked={Boolean(form.offers_takeaway)}
+                        onChange={event => set('offers_takeaway', event.target.checked)}
+                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm font-bold text-slate-700">Offers Takeaway</span>
+                </label>
+
+                <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <input
+                        type="checkbox"
+                        checked={Boolean(form.is_vegetarian_friendly)}
+                        onChange={event => set('is_vegetarian_friendly', event.target.checked)}
+                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm font-bold text-slate-700">Vegetarian Friendly</span>
+                </label>
+
+                <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <input
+                        type="checkbox"
+                        checked={Boolean(form.is_wheelchair_accessible)}
+                        onChange={event => set('is_wheelchair_accessible', event.target.checked)}
+                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm font-bold text-slate-700">Wheelchair Accessible</span>
+                </label>
+            </div>
+
+
+            <MapFields form={form} set={set} />
+
+
+            <ListingImagesEditor
+                title="Restaurant / Cafe Images"
+                max={5}
+                existingImages={existingImagesForEntity(editingEntity, 'restaurants')}
+                previews={imagePreviews}
+                onFiles={files => {
+                    clearImagePreviews();
+                    const selected = Array.from(files ?? []).slice(0, 5);
+                    set('images', selected);
+                    setPreviewsFromFiles(selected);
+                }}
             />
 
         </>
@@ -3930,11 +4255,25 @@ function ListingDetails({
 
 
             {
-                type === 'hotels'
+                type === 'accommodations'
                 &&
                 (
 
-                    <HotelDetails
+                    <AccommodationDetails
+                        entity={
+                            entity
+                        }
+                    />
+                )
+            }
+
+
+            {
+                type === 'restaurants'
+                &&
+                (
+
+                    <RestaurantDetails
                         entity={
                             entity
                         }
@@ -4279,11 +4618,11 @@ function GuideDetails({
 
 /*
 |--------------------------------------------------------------------------
-| HOTEL DETAILS
+| ACCOMMODATION DETAILS
 |--------------------------------------------------------------------------
 */
 
-function HotelDetails({
+function AccommodationDetails({
     entity,
 }) {
 
@@ -4292,15 +4631,15 @@ function HotelDetails({
         <>
 
             <DetailSection
-                title="Hotel Details"
+                title="Accommodation Details"
             >
 
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
                     <Info
-                        label="Hotel Name"
+                        label="Accommodation Name"
                         value={
-                            entity.hotel_name
+                            entity.accommodation_name
                         }
                         preserveCase
                     />
@@ -4441,6 +4780,68 @@ function HotelDetails({
                     }
                 />
 
+            </DetailSection>
+
+        </>
+    );
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| RESTAURANT DETAILS
+|--------------------------------------------------------------------------
+*/
+
+function RestaurantDetails({
+    entity,
+}) {
+
+    return (
+
+        <>
+
+            <DetailSection
+                title="Restaurant / Cafe Details"
+            >
+
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+                    <Info label="Name" value={entity.restaurant_name} preserveCase />
+                    <Info label="Category" value={pretty(entity.restaurant_type)} preserveCase />
+                    <Info label="Cuisine" value={entity.cuisine} preserveCase />
+                    <Info label="Budget Tier" value={pretty(entity.budget_tier)} preserveCase />
+                    <Info label="Avg. Price / Person" value={money(entity.avg_price_per_person)} preserveCase />
+                    <Info
+                        label="Opening Hours"
+                        value={
+                            entity.opening_time && entity.closing_time
+                                ? `${String(entity.opening_time).slice(0, 5)} – ${String(entity.closing_time).slice(0, 5)}`
+                                : '—'
+                        }
+                        preserveCase
+                    />
+                    <Info label="Contact Number" value={entity.contact_number} preserveCase />
+                    <Info label="WhatsApp Number" value={entity.whatsapp_number} preserveCase />
+                    <Info label="Email" value={entity.email} preserveCase />
+                    <Info label="Offers Takeaway" value={entity.offers_takeaway ? 'Yes' : 'No'} preserveCase />
+                    <Info label="Vegetarian Friendly" value={entity.is_vegetarian_friendly ? 'Yes' : 'No'} preserveCase />
+                    <Info label="Wheelchair Accessible" value={entity.is_wheelchair_accessible ? 'Yes' : 'No'} preserveCase />
+                    <Info label="Average Rating" value={ratingText(entity)} preserveCase />
+                    <Info label="Reviews" value={entity.reviews_count ?? 0} preserveCase />
+                    <Info label="Latitude" value={entity.latitude} preserveCase />
+                    <Info label="Longitude" value={entity.longitude} preserveCase />
+
+                </div>
+
+            </DetailSection>
+
+            <DetailSection title="Address">
+                <LongText value={entity.address} />
+            </DetailSection>
+
+            <DetailSection title="Description">
+                <LongText value={entity.description} />
             </DetailSection>
 
         </>
@@ -4996,14 +5397,14 @@ function initialForm(
 
 
     if (
-        type === 'hotels'
+        type === 'accommodations'
     ) {
 
         return {
 
             ...common,
 
-            hotel_name:
+            accommodation_name:
                 '',
 
             description:
@@ -5032,6 +5433,65 @@ function initialForm(
 
             max_total_capacity:
                 '',
+
+            is_wheelchair_accessible:
+                false,
+
+            images:
+                [],
+        };
+    }
+
+
+    if (
+        type === 'restaurants'
+    ) {
+
+        return {
+
+            ...common,
+
+            restaurant_name:
+                '',
+
+            description:
+                '',
+
+            address:
+                '',
+
+            contact_number:
+                '',
+
+            whatsapp_number:
+                '',
+
+            email:
+                '',
+
+            restaurant_type:
+                'restaurant',
+
+            cuisine:
+                '',
+
+            budget_tier:
+                'mid_range',
+
+            avg_price_per_person:
+                '',
+
+            opening_time:
+                '08:00',
+
+            closing_time:
+                '22:00',
+
+            offers_takeaway:
+                true,
+
+            is_vegetarian_friendly:
+                true,
 
             is_wheelchair_accessible:
                 false,
@@ -5209,15 +5669,15 @@ function formFromEntity(
 
 
     if (
-        type === 'hotels'
+        type === 'accommodations'
     ) {
 
         return {
 
             ...common,
 
-            hotel_name:
-                entity.hotel_name
+            accommodation_name:
+                entity.accommodation_name
                 ??
                 '',
 
@@ -5265,6 +5725,95 @@ function formFromEntity(
                 entity.max_total_capacity
                 ??
                 '',
+
+            is_wheelchair_accessible:
+                Boolean(
+                    entity.is_wheelchair_accessible,
+                ),
+
+            images:
+                [],
+        };
+    }
+
+
+    if (
+        type === 'restaurants'
+    ) {
+
+        return {
+
+            ...common,
+
+            restaurant_name:
+                entity.restaurant_name
+                ??
+                '',
+
+            description:
+                entity.description
+                ??
+                '',
+
+            address:
+                entity.address
+                ??
+                '',
+
+            contact_number:
+                entity.contact_number
+                ??
+                '',
+
+            whatsapp_number:
+                entity.whatsapp_number
+                ??
+                '',
+
+            email:
+                entity.email
+                ??
+                '',
+
+            restaurant_type:
+                entity.restaurant_type
+                ??
+                'restaurant',
+
+            cuisine:
+                entity.cuisine
+                ??
+                '',
+
+            budget_tier:
+                entity.budget_tier
+                ??
+                'mid_range',
+
+            avg_price_per_person:
+                entity.avg_price_per_person
+                ??
+                '',
+
+            opening_time:
+                entity.opening_time
+                    ? String(entity.opening_time).slice(0, 5)
+                    : '',
+
+            closing_time:
+                entity.closing_time
+                    ? String(entity.closing_time).slice(0, 5)
+                    : '',
+
+            offers_takeaway:
+                Boolean(
+                    entity.offers_takeaway,
+                ),
+
+            is_vegetarian_friendly:
+                Boolean(
+                    entity.is_vegetarian_friendly,
+                ),
 
             is_wheelchair_accessible:
                 Boolean(
@@ -6026,12 +6575,22 @@ function listingDisplayName(
 
 
     if (
-        type === 'hotels'
+        type === 'accommodations'
     ) {
 
-        return entity.hotel_name
+        return entity.accommodation_name
             ??
-            'Hotel';
+            'Accommodation';
+    }
+
+
+    if (
+        type === 'restaurants'
+    ) {
+
+        return entity.restaurant_name
+            ??
+            'Restaurant';
     }
 
 

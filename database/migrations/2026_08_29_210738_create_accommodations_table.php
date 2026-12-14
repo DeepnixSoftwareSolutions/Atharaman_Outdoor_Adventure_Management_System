@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('hotels', function (Blueprint $table) {
+        Schema::create('accommodations', function (Blueprint $table) {
             $table->id();
 
             // Business Ownership
@@ -21,8 +21,8 @@ return new class extends Migration
             $table->geography('coordinates', subtype: 'point', srid: 4326);
             $table->spatialIndex('coordinates'); // The key to fast searching
 
-            // Hotel Listing Details
-            $table->string('hotel_name');
+            // Accommodation Listing Details
+            $table->string('accommodation_name');
             $table->text('description')->nullable();
             $table->string('address');
             $table->string('contact_number');
@@ -47,6 +47,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('hotels');
+        Schema::dropIfExists('accommodations');
     }
 };

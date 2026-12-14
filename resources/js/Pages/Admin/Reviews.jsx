@@ -49,8 +49,12 @@ const ENTITY_OPTIONS = [
         'Guide',
     ],
     [
-        'hotel',
-        'Hotel',
+        'accommodation',
+        'Accommodation',
+    ],
+    [
+        'restaurant',
+        'Restaurant & Cafe',
     ],
     [
         'vehicle',
@@ -1077,8 +1081,11 @@ function reviewableTypeLabel(
         Guide:
             'Guide',
 
-        Hotel:
-            'Hotel',
+        Accommodation:
+            'Accommodation',
+
+        Restaurant:
+            'Restaurant & Cafe',
 
         Vehicle:
             'Vehicle',
@@ -1135,12 +1142,22 @@ function reviewableName(
 
 
     if (
-        normalized === 'Hotel'
+        normalized === 'Accommodation'
     ) {
 
-        return entity.hotel_name
+        return entity.accommodation_name
             ??
-            `Hotel #${entity.id}`;
+            `Accommodation #${entity.id}`;
+    }
+
+
+    if (
+        normalized === 'Restaurant'
+    ) {
+
+        return entity.restaurant_name
+            ??
+            `Restaurant #${entity.id}`;
     }
 
 

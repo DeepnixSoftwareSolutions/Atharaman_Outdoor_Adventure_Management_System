@@ -16,6 +16,7 @@ import {
     Trash2,
     Upload,
     UserRoundCheck,
+    UtensilsCrossed,
 } from 'lucide-react';
 
 import {
@@ -38,11 +39,19 @@ const ROLE_OPTIONS = [
     },
 
     {
-        name: 'hotel_owner',
-        label: 'Hotel Owner',
+        name: 'accommodation_owner',
+        label: 'Accommodation Owner',
         description:
             'List and manage accommodation properties.',
         icon: Building2,
+    },
+
+    {
+        name: 'restaurant_owner',
+        label: 'Restaurant Owner',
+        description:
+            'List and manage restaurants, cafes, and local eateries.',
+        icon: UtensilsCrossed,
     },
 
     {

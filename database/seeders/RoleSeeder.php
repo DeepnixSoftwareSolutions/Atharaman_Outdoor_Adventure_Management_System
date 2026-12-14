@@ -26,10 +26,18 @@ class RoleSeeder extends Seeder
 
             [
                 'name' =>
-                    'hotel_owner',
+                    'accommodation_owner',
 
                 'display_name' =>
-                    'Hotel Owner'
+                    'Accommodation Owner'
+            ],
+
+            [
+                'name' =>
+                    'restaurant_owner',
+
+                'display_name' =>
+                    'Restaurant Owner'
             ],
 
             [

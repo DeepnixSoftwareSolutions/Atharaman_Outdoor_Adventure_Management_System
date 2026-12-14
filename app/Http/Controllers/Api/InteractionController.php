@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 
 use App\Models\Guide;
-use App\Models\Hotel;
+use App\Models\Accommodation;
+use App\Models\Restaurant;
 use App\Models\Location;
 use App\Models\ShopItem;
 use App\Models\UserInteraction;
@@ -208,7 +209,8 @@ class InteractionController extends Controller
         $typeMap = [
             Location::class => 'location',
             Guide::class => 'guide',
-            Hotel::class => 'hotel',
+            Accommodation::class => 'accommodation',
+            Restaurant::class => 'restaurant',
             Vehicle::class => 'vehicle',
             ShopItem::class => 'shop_item',
         ];
@@ -258,7 +260,8 @@ class InteractionController extends Controller
                     $class,
                     [
                         Guide::class,
-                        Hotel::class,
+                        Accommodation::class,
+                        Restaurant::class,
                         Vehicle::class,
                     ],
                     true
@@ -465,8 +468,11 @@ class InteractionController extends Controller
                 'guide' =>
                     Guide::class,
 
-                'hotel' =>
-                    Hotel::class,
+                'accommodation' =>
+                    Accommodation::class,
+
+                'restaurant' =>
+                    Restaurant::class,
 
                 'vehicle' =>
                     Vehicle::class,
@@ -503,7 +509,8 @@ class InteractionController extends Controller
         ) {
 
             'guide',
-            'hotel' => [
+            'accommodation',
+            'restaurant' => [
                 'phone',
                 'whatsapp',
                 'email',
@@ -546,7 +553,8 @@ class InteractionController extends Controller
                     $contactType
                 ),
 
-            'hotel' =>
+            'accommodation',
+            'restaurant' =>
                 match (
                     $contactType
                 ) {

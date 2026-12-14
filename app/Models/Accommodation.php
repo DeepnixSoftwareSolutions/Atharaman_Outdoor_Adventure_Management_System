@@ -6,12 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
-class Hotel extends Model
+class Accommodation extends Model
 {
     protected $fillable = [
         'business_profile_id',
 
-        'hotel_name',
+        'accommodation_name',
         'description',
         'address',
 
@@ -36,7 +36,7 @@ class Hotel extends Model
 
 
     /**
-     * Hotel business profile that owns this listing.
+     * Accommodation business profile that owns this listing.
      */
     public function businessProfile(): BelongsTo
     {
@@ -46,7 +46,7 @@ class Hotel extends Model
     }
 
     /**
-     * Reviews for this Hotel.
+     * Reviews for this Accommodation.
      */
     public function reviews(): MorphMany
     {
@@ -65,7 +65,7 @@ class Hotel extends Model
     }
 
     /**
-     * Hotel images.
+     * Accommodation images.
      */
     public function images(): MorphMany
     {
@@ -78,17 +78,17 @@ class Hotel extends Model
     protected static function booted(): void
     {
         static::deleting(
-            function (Hotel $hotel) {
+            function (Accommodation $accommodation) {
 
-                $hotel
+                $accommodation
                     ->images()
                     ->delete();
 
-                $hotel
+                $accommodation
                     ->reviews()
                     ->delete();
 
-                $hotel
+                $accommodation
                     ->interactions()
                     ->delete();
             }

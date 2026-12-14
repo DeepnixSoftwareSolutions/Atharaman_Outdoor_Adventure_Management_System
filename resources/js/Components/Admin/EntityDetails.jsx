@@ -10,7 +10,15 @@ import ImagePreviewGallery from './ImagePreviewGallery';
 
 
 const labels = {
-    hotel_name: 'Hotel Name',
+    accommodation_name: 'Accommodation Name',
+    restaurant_name: 'Restaurant / Cafe Name',
+    restaurant_type: 'Category',
+    cuisine: 'Cuisine',
+    avg_price_per_person: 'Avg. Price Per Person',
+    opening_time: 'Opening Time',
+    closing_time: 'Closing Time',
+    offers_takeaway: 'Offers Takeaway',
+    is_vegetarian_friendly: 'Vegetarian Friendly',
     description: 'Description',
     address: 'Address',
     contact_number: 'Contact Number',

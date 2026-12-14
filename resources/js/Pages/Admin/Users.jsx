@@ -42,8 +42,13 @@ const BUSINESS_ROLES = [
     },
 
     {
-        value: 'hotel_owner',
-        label: 'Hotel Owner',
+        value: 'accommodation_owner',
+        label: 'Accommodation Owner',
+    },
+
+    {
+        value: 'restaurant_owner',
+        label: 'Restaurant Owner',
     },
 
     {

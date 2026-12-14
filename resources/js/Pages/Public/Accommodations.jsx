@@ -18,7 +18,7 @@ import {
 
 import PublicLayout from '@/Layouts/PublicLayout';
 
-import HotelCard from '@/Components/Public/Catalog/HotelCard';
+import AccommodationCard from '@/Components/Public/Catalog/AccommodationCard';
 
 import SearchAndFilter from '@/Components/Public/Catalog/SearchAndFilter';
 
@@ -51,11 +51,11 @@ const BUDGET_FILTERS = [
 ];
 
 
-export default function Hotels() {
+export default function Accommodations() {
 
     const [
-        hotels,
-        setHotels
+        accommodations,
+        setAccommodations
     ] =
         useState([]);
 
@@ -188,7 +188,7 @@ export default function Hotels() {
 
     /*
     |--------------------------------------------------------------------------
-    | LOAD HOTELS
+    | LOAD ACCOMMODATIONS
     |--------------------------------------------------------------------------
     */
 
@@ -199,7 +199,7 @@ export default function Hotels() {
                 false;
 
 
-            const loadHotels =
+            const loadAccommodations =
                 async () => {
 
                     try {
@@ -248,7 +248,7 @@ export default function Hotels() {
                             data
                         } =
                             await axios.get(
-                                '/api/catalog/hotels',
+                                '/api/catalog/accommodations',
                                 {
                                     params
                                 }
@@ -263,7 +263,7 @@ export default function Hotels() {
                         }
 
 
-                        setHotels(
+                        setAccommodations(
                             data.data
                             ??
                             []
@@ -301,12 +301,12 @@ export default function Hotels() {
 
 
                         console.error(
-                            'Failed to load hotels:',
+                            'Failed to load accommodations:',
                             requestError
                         );
 
 
-                        setHotels(
+                        setAccommodations(
                             []
                         );
 
@@ -314,7 +314,7 @@ export default function Hotels() {
                         setError(
                             requestError.response?.data?.message
                             ??
-                            'Unable to load hotels at the moment.'
+                            'Unable to load accommodations at the moment.'
                         );
 
                     } finally {
@@ -331,7 +331,7 @@ export default function Hotels() {
                 };
 
 
-            loadHotels();
+            loadAccommodations();
 
 
             return () => {
@@ -390,7 +390,7 @@ export default function Hotels() {
         <PublicLayout>
 
             <Head
-                title="Hotels"
+                title="Accommodations"
             />
 
 
@@ -408,7 +408,7 @@ export default function Hotels() {
                         <img
                             src="https://images.pexels.com/photos/29002112/pexels-photo-29002112.jpeg"
                             className="h-full w-full object-cover"
-                            alt="Sri Lankan hotels and accommodation"
+                            alt="Sri Lankan accommodations and accommodation"
                         />
 
 
@@ -510,7 +510,7 @@ export default function Hotels() {
                                 BUDGET_FILTERS
                             }
                             filterLabel="All Budget Tiers"
-                            placeholder="Search hotels, addresses or accommodation details..."
+                            placeholder="Search accommodations, addresses or accommodation details..."
                         />
 
                     </div>
@@ -537,8 +537,8 @@ export default function Hotels() {
 
                                     {
                                         total === 1
-                                            ? ' hotel found'
-                                            : ' hotels found'
+                                            ? ' accommodation found'
+                                            : ' accommodations found'
                                     }
 
                                 </p>
@@ -558,7 +558,7 @@ export default function Hotels() {
                             <div className="rounded-[2rem] border border-red-100 bg-red-50 px-6 py-10 text-center">
 
                                 <h3 className="font-black text-red-800">
-                                    Unable to load hotels
+                                    Unable to load accommodations
                                 </h3>
 
 
@@ -626,26 +626,26 @@ export default function Hotels() {
                                 >
 
                                     {
-                                        hotels.length > 0
+                                        accommodations.length > 0
                                             ? (
 
                                                 <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
 
                                                     {
-                                                        hotels.map(
-                                                            hotel => (
+                                                        accommodations.map(
+                                                            accommodation => (
 
-                                                                <HotelCard
+                                                                <AccommodationCard
                                                                     key={
-                                                                        hotel.id
+                                                                        accommodation.id
                                                                     }
-                                                                    hotel={
-                                                                        hotel
+                                                                    accommodation={
+                                                                        accommodation
                                                                     }
                                                                     onClick={
                                                                         () =>
                                                                             router.visit(
-                                                                                `/hotels/${hotel.id}`
+                                                                                `/accommodations/${accommodation.id}`
                                                                             )
                                                                     }
                                                                 />
@@ -667,12 +667,12 @@ export default function Hotels() {
 
 
                                                     <h3 className="text-2xl font-bold text-slate-900">
-                                                        No hotels found
+                                                        No accommodations found
                                                     </h3>
 
 
                                                     <p className="mt-2 text-slate-500">
-                                                        Try another hotel name, address, description or budget tier.
+                                                        Try another accommodation name, address, description or budget tier.
                                                     </p>
 
                                                 </div>

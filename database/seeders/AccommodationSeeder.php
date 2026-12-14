@@ -2,25 +2,25 @@
 
 namespace Database\Seeders;
 
-use App\Models\Hotel;
+use App\Models\Accommodation;
 use Database\Seeders\Concerns\SeedsResearchProviders;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class HotelSeeder extends Seeder
+class AccommodationSeeder extends Seeder
 {
     use SeedsResearchProviders;
     public function run(): void
     {
-        $hotels = [
+        $accommodations = [
             // =========================================================================
             // 1. ELLA & HIGHLAND CLUSTER (Nine Arches, Little Adam's, Ella Rock, Ravana)
             // =========================================================================
             [
                 'owner_name' => 'Gamini Wickramasinghe',
                 'owner_email' => 'gamini.wickramasinghe@example.com',
-                'hotel_name' => '98 Acres Resort & Spa',
+                'accommodation_name' => '98 Acres Resort & Spa',
                 'description' => 'A luxury boutique eco-resort perched on a scenic 98-acre tea estate in Ella, offering panoramic views of Ella Gap and Little Adam\'s Peak. Designed with natural straw-thatched stone chalets.',
                 'address' => 'Passara Road, Ella',
                 'contact_number' => '+94572050050',
@@ -37,7 +37,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Rohana Bandara',
                 'owner_email' => 'rohana.bandara@example.com',
-                'hotel_name' => 'Country Homes Ella',
+                'accommodation_name' => 'Country Homes Ella',
                 'description' => 'Charming mid-range wooden chalets nestled in nature with direct mountain views of Ella Rock, warm hospitality, and home-cooked traditional meals.',
                 'address' => 'Wellawaya Road, Ella',
                 'contact_number' => '+94572228500',
@@ -54,7 +54,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Nuwan Jayawardena',
                 'owner_email' => 'nuwan.jayawardena@example.com',
-                'hotel_name' => 'Ella Mount View Guest House',
+                'accommodation_name' => 'Ella Mount View Guest House',
                 'description' => 'Budget-friendly guesthouse popular among solo hikers, backpackers, and digital nomads. Close proximity to railway station and trailheads.',
                 'address' => 'Station Road, Ella',
                 'contact_number' => '+94773456789',
@@ -71,7 +71,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Chaminda Silva',
                 'owner_email' => 'chaminda.silva@example.com',
-                'hotel_name' => 'Ella Flower Garden Resort',
+                'accommodation_name' => 'Ella Flower Garden Resort',
                 'description' => 'Surrounded by manicured flower beds and tea plants, offering comfortable rooms with private balconies facing the waterfalls and Ella valley.',
                 'address' => '3rd Mile Post, Passara Road, Ella',
                 'contact_number' => '+94572228800',
@@ -92,7 +92,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Sunil De Silva',
                 'owner_email' => 'sunil.desilva@example.com',
-                'hotel_name' => 'Weligama Bay Marriott Resort & Spa',
+                'accommodation_name' => 'Weligama Bay Marriott Resort & Spa',
                 'description' => '5-star beachfront luxury property situated along Weligama Bay just minutes from Mirissa. Modern suites with panoramic ocean views, infinity pools, and rooftop lounge.',
                 'address' => '700 Matara Road, Pelena, Weligama',
                 'contact_number' => '+94414600100',
@@ -109,7 +109,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Asela Gunaratne',
                 'owner_email' => 'asela.gunaratne@example.com',
-                'hotel_name' => 'Paradise Beach Club Mirissa',
+                'accommodation_name' => 'Paradise Beach Club Mirissa',
                 'description' => 'Prime beachfront resort situated directly on Mirissa Beach. Features beach access, outdoor swimming pool, diving school, and whale-watching booking desk.',
                 'address' => 'Giritara, Mirissa',
                 'contact_number' => '+94412259980',
@@ -126,7 +126,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Kasun Dissanayake',
                 'owner_email' => 'kasun.dissanayake@example.com',
-                'hotel_name' => 'Hangover Hostels Mirissa',
+                'accommodation_name' => 'Hangover Hostels Mirissa',
                 'description' => 'Top-rated social backpacker hostel located a short walk from Mirissa Beach and Coconut Tree Hill. Air-conditioned bunk rooms and shared social common spaces.',
                 'address' => 'Main Street, Bandaramulla, Mirissa',
                 'contact_number' => '+94771239876',
@@ -143,7 +143,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Mahesh Perera',
                 'owner_email' => 'mahesh.perera@example.com',
-                'hotel_name' => 'Amangalla Resort Galle Fort',
+                'accommodation_name' => 'Amangalla Resort Galle Fort',
                 'description' => 'Historic ultra-luxury heritage hotel located within the ramparts of UNESCO Galle Dutch Fort. Combines 400-year-old colonial grandeur with world-class wellness.',
                 'address' => '10 Church Street, Galle Fort, Galle',
                 'contact_number' => '+94912233388',
@@ -160,7 +160,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Suraj Mendis',
                 'owner_email' => 'suraj.mendis@example.com',
-                'hotel_name' => 'Calamander Unawatuna Beach Resort',
+                'accommodation_name' => 'Calamander Unawatuna Beach Resort',
                 'description' => 'Vibrant beachfront resort on the crescent of Unawatuna Bay. Perfect for families and couples seeking watersports, swimming, and beachside dining.',
                 'address' => 'Devala Road, Unawatuna',
                 'contact_number' => '+94912224900',
@@ -181,7 +181,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Dharshan Munidasa',
                 'owner_email' => 'dharshan.munidasa@example.com',
-                'hotel_name' => 'Cinnamon Wild Yala',
+                'accommodation_name' => 'Cinnamon Wild Yala',
                 'description' => 'Luxury wilderness lodge located on the border of Yala National Park, where elephants and wildlife roam freely between chalets and the observation deck.',
                 'address' => 'Kirinda, Palatupana, Yala',
                 'contact_number' => '+94472239449',
@@ -198,7 +198,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Nalin Jayasuriya',
                 'owner_email' => 'nalin.jayasuriya@example.com',
-                'hotel_name' => 'Hotel Chandrika Tissamaharama',
+                'accommodation_name' => 'Hotel Chandrika Tissamaharama',
                 'description' => 'Comfortable mid-tier safari base camp hotel located in Tissamaharama, convenient for morning and evening game drives into Yala National Park.',
                 'address' => 'Kataragama Road, Tissamaharama',
                 'contact_number' => '+94472237264',
@@ -215,7 +215,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Samantha Rathnayake',
                 'owner_email' => 'samantha.rathnayake@example.com',
-                'hotel_name' => 'Yala Leopard Eco Camps',
+                'accommodation_name' => 'Yala Leopard Eco Camps',
                 'description' => 'Rustic canvas safari camp offering guided game drives, night campfires, and authentic Sri Lankan bush dining for wildlife enthusiasts.',
                 'address' => 'Palatupana Junction, Yala Road',
                 'contact_number' => '+94776655443',
@@ -236,7 +236,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Ranjith Fernando',
                 'owner_email' => 'ranjith.fernando@example.com',
-                'hotel_name' => 'Heritance Kandalama',
+                'accommodation_name' => 'Heritance Kandalama',
                 'description' => 'Geoffrey Bawa architectural masterpiece built into a cliff overlooking Kandalama Lake and Sigiriya Rock Fortress. World-renowned 5-star eco-resort.',
                 'address' => 'PO Box 11, Dambulla',
                 'contact_number' => '+94665555000',
@@ -253,7 +253,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Lalith Senanayake',
                 'owner_email' => 'lalith.senanayake@example.com',
-                'hotel_name' => 'Hotel Sigiriya',
+                'accommodation_name' => 'Hotel Sigiriya',
                 'description' => 'Eco-friendly hotel featuring an iconic swimming pool with direct, unobstructed views of Sigiriya Lion Rock rising out of the tree canopy.',
                 'address' => 'Hotel Road, Sigiriya',
                 'contact_number' => '+94662286821',
@@ -270,7 +270,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Anura Kumara',
                 'owner_email' => 'anura.kumara@example.com',
-                'hotel_name' => 'Sigiriya Jungle Homestay & Treehouse',
+                'accommodation_name' => 'Sigiriya Jungle Homestay & Treehouse',
                 'description' => 'Authentic village homestay featuring treehouse rooms with views of Pidurangala Rock, organic home-grown meals, and cycle rental services.',
                 'address' => 'Inamaluwa Road, Sigiriya',
                 'contact_number' => '+94719988776',
@@ -287,7 +287,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Chitral Jayatilake',
                 'owner_email' => 'chitral.jayatilake@example.com',
-                'hotel_name' => 'Cinnamon Lodge Habarana',
+                'accommodation_name' => 'Cinnamon Lodge Habarana',
                 'description' => 'Sprawling 5-star lakeside sanctuary located between Minneriya National Park and Sigiriya. Prime hub for elephant safari excursions.',
                 'address' => 'PO Box 02, Habarana',
                 'contact_number' => '+94662270011',
@@ -308,7 +308,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Ravi Karunanayake',
                 'owner_email' => 'ravi.karunanayake@example.com',
-                'hotel_name' => 'The Heritage Hotel Anuradhapura',
+                'accommodation_name' => 'The Heritage Hotel Anuradhapura',
                 'description' => 'Colonial-style mid-tier hotel surrounded by ancient reservoirs and paddy fields, close to the Sacred Bo Tree and Ruwanwelisaya.',
                 'address' => 'Potanegama, Anuradhapura',
                 'contact_number' => '+94252223900',
@@ -325,7 +325,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Dammika Weerasinghe',
                 'owner_email' => 'dammika.weerasinghe@example.com',
-                'hotel_name' => 'The Lake House Polonnaruwa',
+                'accommodation_name' => 'The Lake House Polonnaruwa',
                 'description' => 'Historic boutique hotel situated on the banks of Parakrama Samudra, offering refined tranquility and views of ancient water ruins.',
                 'address' => 'Lake Road, Polonnaruwa',
                 'contact_number' => '+94272222212',
@@ -346,7 +346,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Hiran Cooray',
                 'owner_email' => 'hiran.cooray@example.com',
-                'hotel_name' => 'Earl\'s Regency Hotel Kandy',
+                'accommodation_name' => 'Earl\'s Regency Hotel Kandy',
                 'description' => '5-star luxury hillside hotel overlooking the Mahaweli River, minutes away from the Temple of the Sacred Tooth Relic.',
                 'address' => 'Tennekumbura, Kandy',
                 'contact_number' => '+94812422122',
@@ -363,7 +363,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Tissa Premasiri',
                 'owner_email' => 'tissa.premasiri@example.com',
-                'hotel_name' => 'Madulkelle Tea and Eco Lodge',
+                'accommodation_name' => 'Madulkelle Tea and Eco Lodge',
                 'description' => 'Luxury tented lodges overlooking the Knuckles Mountain Range. Gateway for hikers heading toward Meemure and mountain peaks.',
                 'address' => 'Madulkelle, Kandy',
                 'contact_number' => '+94815670500',
@@ -380,7 +380,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Kalu Bandara',
                 'owner_email' => 'kalu.bandara@example.com',
-                'hotel_name' => 'Meemure Riverside Eco Camps',
+                'accommodation_name' => 'Meemure Riverside Eco Camps',
                 'description' => 'Rustic wooden huts and riverside camping setups in Meemure deep wilderness. Includes authentic village cuisine and natural pool bathing.',
                 'address' => 'Meemure Village, Knuckles Range',
                 'contact_number' => '+94712349988',
@@ -401,7 +401,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Victor Senaratne',
                 'owner_email' => 'victor.senaratne@example.com',
-                'hotel_name' => 'The Grand Hotel Nuwara Eliya',
+                'accommodation_name' => 'The Grand Hotel Nuwara Eliya',
                 'description' => 'Exquisite Elizabethan-era heritage hotel surrounded by award-winning manicured gardens and cool highland mountain mists.',
                 'address' => 'Grand Hotel Road, Nuwara Eliya',
                 'contact_number' => '+94522222881',
@@ -418,7 +418,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Suneth Weerakkody',
                 'owner_email' => 'suneth.weerakkody@example.com',
-                'hotel_name' => 'Melheim Resort & Spa Haputale',
+                'accommodation_name' => 'Melheim Resort & Spa Haputale',
                 'description' => 'Boutique mountain retreat set on the southern cliff face of Haputale, near Adisham Bungalow and Lipton\'s Seat trails.',
                 'address' => 'Beragala, Haputale',
                 'contact_number' => '+94572268400',
@@ -439,7 +439,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Mohamed Riyas',
                 'owner_email' => 'mohamed.riyas@example.com',
-                'hotel_name' => 'Jetwing Surf Arugam Bay',
+                'accommodation_name' => 'Jetwing Surf Arugam Bay',
                 'description' => 'Eco-luxury surf retreat of woven seashell chalets on the secluded sands of Pottuvil Point, minutes from Arugam Bay point breaks.',
                 'address' => 'Pottuvil Point, Arugam Bay',
                 'contact_number' => '+94632051100',
@@ -456,7 +456,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Farhan Nizam',
                 'owner_email' => 'farhan.nizam@example.com',
-                'hotel_name' => 'Mambo\'s Arugam Bay Beach Cabanas',
+                'accommodation_name' => 'Mambo\'s Arugam Bay Beach Cabanas',
                 'description' => 'Iconic beachfront cabanas located directly at the Main Surf Point in Arugam Bay. Surfer paradise with live music and board rentals.',
                 'address' => 'Main Surf Point, Arugam Bay',
                 'contact_number' => '+94776123456',
@@ -473,7 +473,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Siva Thangarajah',
                 'owner_email' => 'siva.thangarajah@example.com',
-                'hotel_name' => 'Nilaveli Beach Hotel Trincomalee',
+                'accommodation_name' => 'Nilaveli Beach Hotel Trincomalee',
                 'description' => 'Classic coastal resort situated directly across from Pigeon Island Marine Park. Crystal waters, soft white sand, and water sports center.',
                 'address' => 'Nilaveli, Trincomalee',
                 'contact_number' => '+94262232295',
@@ -494,7 +494,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Kuganathan Selvam',
                 'owner_email' => 'kuganathan.selvam@example.com',
-                'hotel_name' => 'Jetwing Jaffna',
+                'accommodation_name' => 'Jetwing Jaffna',
                 'description' => 'Modern city hotel in the heart of Jaffna town, showcasing Northern Sri Lankan hospitality, cultural cuisine, and proximity to Nallur Kovil.',
                 'address' => '37 Mahatma Gandhi Road, Jaffna',
                 'contact_number' => '+94212215577',
@@ -511,7 +511,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Niranjan Pathmanathan',
                 'owner_email' => 'niranjan.pathmanathan@example.com',
-                'hotel_name' => 'The Valampuri Hotel Jaffna',
+                'accommodation_name' => 'The Valampuri Hotel Jaffna',
                 'description' => 'Comfortable mid-range cultural hotel located right next to the Jaffna Railway Station with swimming pool and authentic Jaffna crab curries.',
                 'address' => '148/10 Station Road, Jaffna',
                 'contact_number' => '+94212030300',
@@ -532,7 +532,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Rukman De Silva',
                 'owner_email' => 'rukman.desilva@example.com',
-                'hotel_name' => 'The Rainforest Eco Lodge Sinharaja',
+                'accommodation_name' => 'The Rainforest Eco Lodge Sinharaja',
                 'description' => 'Award-winning eco-luxury chalets built from recycled shipping containers inside the tea plantation buffer zone of Sinharaja Rainforest.',
                 'address' => 'Enselwatte, Deniyaya',
                 'contact_number' => '+94114767888',
@@ -549,7 +549,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Mahinda Rathnayake',
                 'owner_email' => 'mahinda.rathnayake@example.com',
-                'hotel_name' => 'Sinharaja Birding & Nature Homestay',
+                'accommodation_name' => 'Sinharaja Birding & Nature Homestay',
                 'description' => 'Budget rustic lodge at the Kudawa gate of Sinharaja, catering to birdwatchers, botanists, and nature lovers seeking expert trail guides.',
                 'address' => 'Kudawa, Weddagala, Sinharaja',
                 'contact_number' => '+94718822440',
@@ -570,7 +570,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Sanjiva Senanayake',
                 'owner_email' => 'sanjiva.senanayake@example.com',
-                'hotel_name' => 'Cinnamon Grand Colombo',
+                'accommodation_name' => 'Cinnamon Grand Colombo',
                 'description' => 'Iconic 5-star luxury city hotel in the heart of Colombo, offering 14 specialty restaurants, luxury shopping complexes, and premier business amenities.',
                 'address' => '77 Galle Road, Colombo 03',
                 'contact_number' => '+94112437437',
@@ -587,7 +587,7 @@ class HotelSeeder extends Seeder
             [
                 'owner_name' => 'Pradeep Kaluwitharana',
                 'owner_email' => 'pradeep.kaluwitharana@example.com',
-                'hotel_name' => 'Cinnamon Red Colombo',
+                'accommodation_name' => 'Cinnamon Red Colombo',
                 'description' => 'Modern lean-luxury hotel in central Colombo with a signature infinity rooftop pool and bar overlooking the Indian Ocean.',
                 'address' => '59 Ananda Coomaraswamy Mawatha, Colombo 03',
                 'contact_number' => '+94112111444',
@@ -603,11 +603,11 @@ class HotelSeeder extends Seeder
             ]
         ];
 
-        foreach ($hotels as $data) {
+        foreach ($accommodations as $data) {
             $profile = $this->researchBusinessProfile(
                 $data,
-                'hotel_owner',
-                $data['hotel_name']
+                'accommodation_owner',
+                $data['accommodation_name']
             );
 
             $lat = (float) $data['latitude'];
@@ -615,10 +615,10 @@ class HotelSeeder extends Seeder
 
             unset($data['owner_name'], $data['owner_email'], $data['latitude'], $data['longitude']);
 
-            Hotel::updateOrCreate(
+            Accommodation::updateOrCreate(
                 [
                     'business_profile_id' => $profile->id,
-                    'hotel_name' => $data['hotel_name'],
+                    'accommodation_name' => $data['accommodation_name'],
                 ],
                 array_merge($data, [
                     'business_profile_id' => $profile->id,
