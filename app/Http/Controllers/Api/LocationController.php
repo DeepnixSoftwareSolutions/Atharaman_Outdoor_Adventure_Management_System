@@ -275,12 +275,11 @@ class LocationController extends Controller
             as $index => $file
         ) {
 
-            $imageUrl =
-                app(\App\Services\ImageStorageService::class)
-                    ->store(
-                        $file,
-                        'location_images'
-                    );
+            $path =
+                $file->store(
+                    'location_images',
+                    'public'
+                );
 
 
             $location
@@ -288,7 +287,9 @@ class LocationController extends Controller
                 ->create([
 
                     'image_url' =>
-                        $imageUrl,
+                        '/storage/'
+                        .
+                        $path,
 
                     'is_primary' =>
                         $index === 0,
@@ -453,12 +454,11 @@ class LocationController extends Controller
                 as $index => $file
             ) {
 
-                $imageUrl =
-                    app(\App\Services\ImageStorageService::class)
-                        ->store(
-                            $file,
-                            'location_images'
-                        );
+                $path =
+                    $file->store(
+                        'location_images',
+                        'public'
+                    );
 
 
                 $location
@@ -466,7 +466,9 @@ class LocationController extends Controller
                     ->create([
 
                         'image_url' =>
-                            $imageUrl,
+                            '/storage/'
+                            .
+                            $path,
 
                         'is_primary' =>
                             $index === 0,

@@ -2,6 +2,8 @@ import {
     Head,
 } from '@inertiajs/react';
 
+import RestaurantMenuManager from '@/Components/Common/RestaurantMenuManager';
+
 import {
     BadgeCheck,
     Building2,
@@ -4842,6 +4844,14 @@ function RestaurantDetails({
 
             <DetailSection title="Description">
                 <LongText value={entity.description} />
+            </DetailSection>
+
+            <DetailSection title="Menu & Prices">
+                <RestaurantMenuManager
+                    restaurantId={entity.id}
+                    mode="admin"
+                    initialItems={entity.menu_items ?? []}
+                />
             </DetailSection>
 
         </>

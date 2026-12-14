@@ -146,6 +146,18 @@ export const providerApi = {
             `/api/vendor/restaurants/${restaurantId}`,
         ),
 
+    getMenuItems: (restaurantId) =>
+        api.get(`/api/vendor/restaurants/${restaurantId}/menu-items`),
+
+    createMenuItem: (restaurantId, formData) =>
+        api.post(`/api/vendor/restaurants/${restaurantId}/menu-items`, formData),
+
+    updateMenuItem: (restaurantId, itemId, formData) =>
+        multipartUpdate(`/api/vendor/restaurants/${restaurantId}/menu-items/${itemId}`, formData),
+
+    deleteMenuItem: (restaurantId, itemId) =>
+        api.delete(`/api/vendor/restaurants/${restaurantId}/menu-items/${itemId}`),
+
     
     /*
     |--------------------------------------------------------------------------

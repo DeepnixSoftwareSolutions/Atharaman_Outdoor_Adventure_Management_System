@@ -891,6 +891,14 @@ class PublicCatalogController extends Controller
                                     'id'
                                 ),
 
+                    'menuItems' =>
+                        fn ($query) =>
+                            $query
+                                ->with('images')
+                                ->orderByDesc('is_available')
+                                ->orderBy('category')
+                                ->orderBy('item_name'),
+
                     'reviews' =>
                         fn ($query) =>
                             $query

@@ -653,6 +653,11 @@ export default function RestaurantDetails({
                             </section>
 
 
+                            {/* MENU & PRICES */}
+
+                            <MenuSection items={restaurant.menu_items ?? []} />
+
+
                             {/* MAP */}
 
                             <section className="rounded-[2.5rem] border border-white bg-white p-6 shadow-xl">
@@ -1081,5 +1086,147 @@ function InfoCard({
             </div>
 
         </div>
+    );
+}
+
+function MenuSection({ items }) {
+    const [selectedCategory, setSelectedCategory] = useState('all');
+
+    const categories = Array.from(
+        new Set(items.map(item => item.category).filter(Boolean))
+    );
+
+    const visibleItems =
+        selectedCategory === 'all'
+            ? items
+            : items.filter(item => item.category === selectedCategory);
+
+    return (
+        <section className="rounded-[2.5rem] border border-white bg-white p-8 shadow-xl md:p-10">
+            <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                    <div className="rounded-2xl bg-amber-100 p-4 text-amber-600">
+                        <UtensilsCrossed size={26} />
+                    </div>
+                    <div>
+                        <p className="text-xs font-black uppercase tracking-[0.2em] text-amber-600">
+                            Food &amp; Beverage Menu
+                        </p>
+                        <h2 className="mt-1 text-3xl font-black text-slate-900">
+                            Menu &amp; Prices
+                        </h2>
+                    </div>
+                </div>
+
+                {items.length > 0 && (
+                    <span className="rounded-full bg-slate-100 px-4 py-1.5 text-xs font-black text-slate-600">
+                        {items.length} {items.length === 1 ? 'item' : 'items'}
+                    </span>
+                )}
+            </div>
+
+            {items.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center">
+                    <p className="font-bold text-slate-700">Menu items have not been added yet.</p>
+                    <p className="mt-1 text-sm text-slate-500">
+                        Contact this restaurant directly for today&apos;s dishes and pricing.
+                    </p>
+                </div>
+            ) : (
+                <>
+                    {categories.length > 1 && (
+                        <div className="mb-6 flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setSelectedCategory('all')}
+                                className={`rounded-full px-4 py-2 text-xs font-black transition ${
+                                    selectedCategory === 'all'
+                                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
+                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                }`}
+                            >
+                                All ({items.length})
+                            </button>
+                            {categories.map(category => (
+                                <button
+                                    key={category}
+                                    type="button"
+                                    onClick={() => setSelectedCategory(category)}
+                                    className={`rounded-full px-4 py-2 text-xs font-black transition ${
+                                        selectedCategory === category
+                                            ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
+                                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    }`}
+                                >
+                                    {prettyValue(category)}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {visibleItems.map(item => {
+                            const thumb = item.images?.[0]
+                                ? resolveImageUrl(item.images[0], null)
+                                : null;
+
+                            return (
+                                <div
+                                    key={item.id}
+                                    className={`flex gap-4 rounded-2xl border p-5 transition ${
+                                        item.is_available
+                                            ? 'border-slate-100 bg-slate-50/70 hover:border-emerald-200 hover:bg-white'
+                                            : 'border-slate-100 bg-slate-50/40 opacity-60'
+                                    }`}
+                                >
+                                    {thumb && (
+                                        <img
+                                            src={thumb}
+                                            alt={item.item_name}
+                                            className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                                        />
+                                    )}
+
+                                    <div className="flex min-w-0 flex-1 flex-col justify-between">
+                                        <div>
+                                            <div className="flex items-start justify-between gap-3">
+                                                <h3 className="font-black text-slate-900">
+                                                    {item.item_name}
+                                                </h3>
+                                                <span className="shrink-0 rounded-xl bg-emerald-50 px-3 py-1 text-sm font-black text-emerald-700">
+                                                    LKR {Number(item.price).toLocaleString()}
+                                                </span>
+                                            </div>
+
+                                            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                                                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 border border-slate-200">
+                                                    {prettyValue(item.category)}
+                                                </span>
+                                                {item.is_vegetarian && (
+                                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-black text-emerald-700">
+                                                        <Leaf size={10} /> Veg
+                                                    </span>
+                                                )}
+                                                {!item.is_available && (
+                                                    <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[10px] font-black text-red-700">
+                                                        Unavailable
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            {item.description && (
+                                                <p className="mt-2 text-xs leading-5 text-slate-500">
+                                                    {item.description}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </>
+            )}
+        </section>
     );
 }

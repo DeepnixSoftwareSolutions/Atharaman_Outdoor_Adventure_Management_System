@@ -33,7 +33,7 @@ RUN { \
     echo "post_max_size=50M"; \
     echo "memory_limit=256M"; \
     echo "max_execution_time=120"; \
-} > /usr/local/etc/php/conf.d/uploads.ini
+    } > /usr/local/etc/php/conf.d/uploads.ini
 
 # Point Apache DocumentRoot to Laravel public/
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public

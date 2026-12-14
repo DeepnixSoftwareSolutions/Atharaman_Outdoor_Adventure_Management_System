@@ -12,10 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Trust reverse proxy headers (Render / Cloudflare) so HTTPS,
-        // Sanctum stateful cookies, and signed URLs work in production.
-        $middleware->trustProxies(at: '*');
-
+        
         // Allows Sanctum API routes to recognize
         // the authenticated Laravel web session.
         $middleware->statefulApi();

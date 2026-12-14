@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 
+use App\Models\MenuItem;
 use App\Models\Restaurant;
 
 use App\Services\ProviderListingService;
@@ -189,9 +190,10 @@ class RestaurantController extends Controller
                     'reviews',
                     'rating'
                 )
-                ->withCount(
-                    'reviews'
-                )
+                ->withCount([
+                    'reviews',
+                    'menuItems',
+                ])
                 ->where(
                     'business_profile_id',
                     $profile->id
@@ -450,6 +452,9 @@ class RestaurantController extends Controller
                 ->withAvg(
                     'reviews',
                     'rating'
+                )
+                ->withCount(
+                    'menuItems'
                 );
 
 
@@ -538,6 +543,7 @@ class RestaurantController extends Controller
                 )
                 ->with([
                     'images',
+                    'menuItems' => fn ($q) => $q->with('images')->orderBy('category')->orderBy('item_name'),
                     'reviews.user:id,name',
 
                     'businessProfile' =>
@@ -763,6 +769,162 @@ class RestaurantController extends Controller
         return response()->json([
             'message' =>
                 'Restaurant deleted by administrator.'
+        ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | MENU ITEMS (VENDOR & ADMIN)
+    |--------------------------------------------------------------------------
+    */
+
+    private function menuItemValidationRules(bool $creating): array
+    {
+        $required = $creating ? 'required' : 'sometimes';
+
+        return [
+            'item_name' => [$required, 'string', 'max:255'],
+            'category' => [
+                $required,
+                'in:breakfast,rice_and_curry,kottu_and_roti,main_course,seafood,snacks_short_eats,desserts,beverages,other',
+            ],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'price' => [$required, 'numeric', 'min:0'],
+            'is_vegetarian' => [$creating ? 'nullable' : 'sometimes', 'boolean'],
+            'is_available' => [$creating ? 'nullable' : 'sometimes', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:8192'],
+        ];
+    }
+
+    public function myMenuItems(Request $request, int $restaurantId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $this->listingService->authorizeListingOwner($request->user(), $restaurant);
+
+        $items = $restaurant->menuItems()
+            ->with('images')
+            ->orderBy('category')
+            ->orderBy('item_name')
+            ->get();
+
+        return response()->json($items);
+    }
+
+    public function storeMenuItem(Request $request, int $restaurantId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $this->listingService->authorizeListingOwner($request->user(), $restaurant);
+
+        $validated = $request->validate($this->menuItemValidationRules(true));
+
+        $item = $restaurant->menuItems()->create(
+            collect($validated)->except('image')->toArray()
+        );
+
+        if ($request->hasFile('image')) {
+            $this->listingService->storeSingleImage($item, $request->file('image'));
+        }
+
+        return response()->json([
+            'message' => 'Menu item added successfully.',
+            'menu_item' => $item->load('images'),
+        ], 201);
+    }
+
+    public function updateMenuItem(Request $request, int $restaurantId, int $itemId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $this->listingService->authorizeListingOwner($request->user(), $restaurant);
+
+        $item = $restaurant->menuItems()->findOrFail($itemId);
+        $validated = $request->validate($this->menuItemValidationRules(false));
+
+        $item->fill(collect($validated)->except('image')->toArray());
+        $item->save();
+
+        if ($request->hasFile('image')) {
+            $this->listingService->replaceSingleImage($item, $request->file('image'));
+        }
+
+        return response()->json([
+            'message' => 'Menu item updated successfully.',
+            'menu_item' => $item->fresh()->load('images'),
+        ]);
+    }
+
+    public function destroyMenuItem(Request $request, int $restaurantId, int $itemId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $this->listingService->authorizeListingOwner($request->user(), $restaurant);
+
+        $item = $restaurant->menuItems()->findOrFail($itemId);
+        $item->delete();
+
+        return response()->json([
+            'message' => 'Menu item deleted successfully.',
+        ]);
+    }
+
+    public function adminMenuItems(int $restaurantId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+
+        $items = $restaurant->menuItems()
+            ->with('images')
+            ->orderBy('category')
+            ->orderBy('item_name')
+            ->get();
+
+        return response()->json($items);
+    }
+
+    public function adminStoreMenuItem(Request $request, int $restaurantId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $validated = $request->validate($this->menuItemValidationRules(true));
+
+        $item = $restaurant->menuItems()->create(
+            collect($validated)->except('image')->toArray()
+        );
+
+        if ($request->hasFile('image')) {
+            $this->listingService->storeSingleImage($item, $request->file('image'));
+        }
+
+        return response()->json([
+            'message' => 'Menu item added by administrator.',
+            'menu_item' => $item->load('images'),
+        ], 201);
+    }
+
+    public function adminUpdateMenuItem(Request $request, int $restaurantId, int $itemId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $item = $restaurant->menuItems()->findOrFail($itemId);
+        $validated = $request->validate($this->menuItemValidationRules(false));
+
+        $item->fill(collect($validated)->except('image')->toArray());
+        $item->save();
+
+        if ($request->hasFile('image')) {
+            $this->listingService->replaceSingleImage($item, $request->file('image'));
+        }
+
+        return response()->json([
+            'message' => 'Menu item updated by administrator.',
+            'menu_item' => $item->fresh()->load('images'),
+        ]);
+    }
+
+    public function adminDestroyMenuItem(int $restaurantId, int $itemId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $item = $restaurant->menuItems()->findOrFail($itemId);
+        $item->delete();
+
+        return response()->json([
+            'message' => 'Menu item deleted by administrator.',
         ]);
     }
 }
