@@ -62,11 +62,19 @@ class BusinessProfile extends Model
     }
 
     /**
-     * Hotel listings.
+     * Accommodation listings.
      */
-    public function hotels(): HasMany
+    public function accommodations(): HasMany
     {
-        return $this->hasMany(Hotel::class);
+        return $this->hasMany(Accommodation::class);
+    }
+
+    /**
+     * Restaurant & Cafe listings.
+     */
+    public function restaurants(): HasMany
+    {
+        return $this->hasMany(Restaurant::class);
     }
 
     /**
@@ -131,14 +139,26 @@ class BusinessProfile extends Model
 
 
                 /*
-                * Hotels
+                * Accommodations
                 */
                 $profile
-                    ->hotels()
+                    ->accommodations()
                     ->get()
                     ->each(
-                        fn (Hotel $hotel) =>
-                            $hotel->delete()
+                        fn (Accommodation $accommodation) =>
+                            $accommodation->delete()
+                    );
+
+
+                /*
+                * Restaurants & Cafes
+                */
+                $profile
+                    ->restaurants()
+                    ->get()
+                    ->each(
+                        fn (Restaurant $restaurant) =>
+                            $restaurant->delete()
                     );
 
 

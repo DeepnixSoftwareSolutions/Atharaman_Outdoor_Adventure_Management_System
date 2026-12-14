@@ -43,7 +43,7 @@ import {
 
 const emptyForm = {
 
-    hotel_name: '',
+    accommodation_name: '',
 
     description: '',
 
@@ -73,7 +73,7 @@ const emptyForm = {
 };
 
 
-export default function HotelDashboard() {
+export default function AccommodationDashboard() {
 
     const confirm =
         useConfirm();
@@ -89,13 +89,13 @@ export default function HotelDashboard() {
             profile =>
                 profile.role?.name
                 ===
-                'hotel_owner',
+                'accommodation_owner',
         );
 
 
     const [
-        hotels,
-        setHotels,
+        accommodations,
+        setAccommodations,
     ] =
         useState([]);
 
@@ -110,8 +110,8 @@ export default function HotelDashboard() {
 
 
     const [
-        editingHotel,
-        setEditingHotel,
+        editingAccommodation,
+        setEditingAccommodation,
     ] =
         useState(null);
 
@@ -166,7 +166,7 @@ export default function HotelDashboard() {
 
 
     const isEditing =
-        editingHotel
+        editingAccommodation
         !==
         null;
 
@@ -177,7 +177,7 @@ export default function HotelDashboard() {
     |--------------------------------------------------------------------------
     */
 
-    const loadHotels =
+    const loadAccommodations =
         async () => {
 
             try {
@@ -193,10 +193,10 @@ export default function HotelDashboard() {
 
                 const response =
                     await providerApi
-                        .getHotels();
+                        .getAccommodations();
 
 
-                setHotels(
+                setAccommodations(
                     Array.isArray(
                         response.data,
                     )
@@ -212,7 +212,7 @@ export default function HotelDashboard() {
                 setError(
                     requestError.response?.data?.message
                     ??
-                    'Unable to load your Hotels.',
+                    'Unable to load your Accommodations.',
                 );
             }
             finally {
@@ -227,7 +227,7 @@ export default function HotelDashboard() {
     useEffect(
         () => {
 
-            loadHotels();
+            loadAccommodations();
 
         },
         [],
@@ -295,7 +295,7 @@ export default function HotelDashboard() {
             });
 
 
-            setEditingHotel(
+            setEditingAccommodation(
                 null,
             );
 
@@ -325,76 +325,76 @@ export default function HotelDashboard() {
 
 
     const openEdit =
-        hotel => {
+        accommodation => {
 
-            setEditingHotel(
-                hotel,
+            setEditingAccommodation(
+                accommodation,
             );
 
 
             setForm({
-                hotel_name:
-                    hotel.hotel_name
+                accommodation_name:
+                    accommodation.accommodation_name
                     ??
                     '',
 
                 description:
-                    hotel.description
+                    accommodation.description
                     ??
                     '',
 
                 address:
-                    hotel.address
+                    accommodation.address
                     ??
                     '',
 
                 contact_number:
-                    hotel.contact_number
+                    accommodation.contact_number
                     ??
                     '',
 
                 whatsapp_number:
-                    hotel.whatsapp_number
+                    accommodation.whatsapp_number
                     ??
                     '',
 
                 email:
-                    hotel.email
+                    accommodation.email
                     ??
                     '',
 
                 budget_tier:
-                    hotel.budget_tier
+                    accommodation.budget_tier
                     ??
                     'mid_range',
 
                 pricing_model:
-                    hotel.pricing_model
+                    accommodation.pricing_model
                     ??
                     'per_room',
 
                 base_price:
-                    hotel.base_price
+                    accommodation.base_price
                     ??
                     '',
 
                 max_total_capacity:
-                    hotel.max_total_capacity
+                    accommodation.max_total_capacity
                     ??
                     '',
 
                 is_wheelchair_accessible:
                     Boolean(
-                        hotel.is_wheelchair_accessible,
+                        accommodation.is_wheelchair_accessible,
                     ),
 
                 latitude:
-                    hotel.latitude
+                    accommodation.latitude
                     ??
                     '',
 
                 longitude:
-                    hotel.longitude
+                    accommodation.longitude
                     ??
                     '',
 
@@ -526,8 +526,8 @@ export default function HotelDashboard() {
 
 
             formData.append(
-                'hotel_name',
-                form.hotel_name,
+                'accommodation_name',
+                form.accommodation_name,
             );
 
 
@@ -660,7 +660,7 @@ export default function HotelDashboard() {
             ) {
 
                 setError(
-                    'Select the Hotel location on the map.',
+                    'Select the Accommodation location on the map.',
                 );
 
                 return;
@@ -676,7 +676,7 @@ export default function HotelDashboard() {
             ) {
 
                 setError(
-                    'Upload at least one Hotel image.',
+                    'Upload at least one Accommodation image.',
                 );
 
                 return;
@@ -697,13 +697,13 @@ export default function HotelDashboard() {
                 const response =
                     isEditing
                         ? await providerApi
-                            .updateHotel(
-                                editingHotel.id,
+                            .updateAccommodation(
+                                editingAccommodation.id,
                                 payload,
                             )
 
                         : await providerApi
-                            .createHotel(
+                            .createAccommodation(
                                 payload,
                             );
 
@@ -715,7 +715,7 @@ export default function HotelDashboard() {
 
                 closeForm();
 
-                await loadHotels();
+                await loadAccommodations();
 
             }
             catch (
@@ -745,7 +745,7 @@ export default function HotelDashboard() {
                 setError(
                     response?.message
                     ??
-                    'Unable to save Hotel.',
+                    'Unable to save Accommodation.',
                 );
 
             }
@@ -764,20 +764,20 @@ export default function HotelDashboard() {
     |--------------------------------------------------------------------------
     */
 
-    const deleteHotel =
-        async hotel => {
+    const deleteAccommodation =
+        async accommodation => {
 
             const confirmed =
                 await confirm({
 
                     title:
-                        'Delete Hotel?',
+                        'Delete Accommodation?',
 
                     message:
-                        `Delete "${hotel.hotel_name}"?\n\nThe Hotel listing, its images and reviews will be deleted. Your Hotel Owner role and BusinessProfile will remain active.`,
+                        `Delete "${accommodation.accommodation_name}"?\n\nThe Accommodation listing, its images and reviews will be deleted. Your Accommodation Owner role and BusinessProfile will remain active.`,
 
                     confirmText:
-                        'Delete Hotel',
+                        'Delete Accommodation',
 
                     variant:
                         'danger',
@@ -794,7 +794,7 @@ export default function HotelDashboard() {
             try {
 
                 setDeletingId(
-                    hotel.id,
+                    accommodation.id,
                 );
 
                 setError(
@@ -808,8 +808,8 @@ export default function HotelDashboard() {
 
                 const response =
                     await providerApi
-                        .deleteHotel(
-                            hotel.id,
+                        .deleteAccommodation(
+                            accommodation.id,
                         );
 
 
@@ -818,7 +818,7 @@ export default function HotelDashboard() {
                 );
 
 
-                await loadHotels();
+                await loadAccommodations();
 
             }
             catch (
@@ -828,7 +828,7 @@ export default function HotelDashboard() {
                 setError(
                     requestError.response?.data?.message
                     ??
-                    'Unable to delete Hotel.',
+                    'Unable to delete Accommodation.',
                 );
 
             }
@@ -856,7 +856,7 @@ export default function HotelDashboard() {
             <PublicLayout>
 
                 <Head
-                    title="Hotel Management"
+                    title="Accommodation Management"
                 />
 
 
@@ -870,7 +870,7 @@ export default function HotelDashboard() {
                         />
 
                         <p className="mt-3 text-sm font-semibold text-slate-500">
-                            Loading Hotels...
+                            Loading Accommodations...
                         </p>
 
                     </div>
@@ -893,7 +893,7 @@ export default function HotelDashboard() {
         <PublicLayout>
 
             <Head
-                title="Hotel Management"
+                title="Accommodation Management"
             />
 
 
@@ -923,11 +923,11 @@ export default function HotelDashboard() {
                         <div>
 
                             <p className="text-sm font-black uppercase tracking-wider text-blue-600">
-                                Hotel Provider
+                                Accommodation Provider
                             </p>
 
                             <h1 className="mt-1 text-3xl font-black text-slate-900">
-                                Hotel Management
+                                Accommodation Management
                             </h1>
 
                             {
@@ -963,7 +963,7 @@ export default function HotelDashboard() {
                                         size={18}
                                     />
 
-                                    Add New Hotel
+                                    Add New Accommodation
 
                                 </button>
                             )
@@ -1039,8 +1039,8 @@ export default function HotelDashboard() {
                                             <h2 className="text-xl font-black text-slate-900">
                                                 {
                                                     isEditing
-                                                        ? 'Edit Hotel'
-                                                        : 'Add New Hotel'
+                                                        ? 'Edit Accommodation'
+                                                        : 'Add New Accommodation'
                                                 }
                                             </h2>
 
@@ -1072,18 +1072,18 @@ export default function HotelDashboard() {
 
 
                                         <Field
-                                            label="Hotel Name *"
+                                            label="Accommodation Name *"
                                         >
 
                                             <input
                                                 type="text"
                                                 value={
-                                                    form.hotel_name
+                                                    form.accommodation_name
                                                 }
                                                 onChange={
                                                     event =>
                                                         updateField(
-                                                            'hotel_name',
+                                                            'accommodation_name',
                                                             event.target.value,
                                                         )
                                                 }
@@ -1180,7 +1180,7 @@ export default function HotelDashboard() {
                                                             )
                                                     }
                                                     className={inputClass}
-                                                    placeholder="Enter the official Hotel address"
+                                                    placeholder="Enter the official Accommodation address"
                                                     required
                                                 />
 
@@ -1342,7 +1342,7 @@ export default function HotelDashboard() {
                                                     </div>
 
                                                     <p className="mt-1 text-sm text-slate-500">
-                                                        Enable this if the Hotel provides wheelchair-accessible facilities.
+                                                        Enable this if the Accommodation provides wheelchair-accessible facilities.
                                                     </p>
 
                                                 </div>
@@ -1371,7 +1371,7 @@ export default function HotelDashboard() {
                                                             )
                                                     }
                                                     className={inputClass}
-                                                    placeholder="Describe the Hotel, rooms, facilities and nearby attractions."
+                                                    placeholder="Describe the Accommodation, rooms, facilities and nearby attractions."
                                                 />
 
                                             </Field>
@@ -1390,13 +1390,13 @@ export default function HotelDashboard() {
                                     <div>
 
                                         <h2 className="font-black text-slate-900">
-                                            Hotel Images
+                                            Accommodation Images
                                         </h2>
 
                                         <p className="mt-1 text-sm text-slate-500">
                                             {
                                                 isEditing
-                                                    ? 'Uploading new images replaces the current Hotel image collection.'
+                                                    ? 'Uploading new images replaces the current Accommodation image collection.'
                                                     : 'Upload between 1 and 5 images. The first image becomes the primary image.'
                                             }
                                         </p>
@@ -1407,7 +1407,7 @@ export default function HotelDashboard() {
                                     {
                                         isEditing
                                         &&
-                                        editingHotel?.images?.length > 0
+                                        editingAccommodation?.images?.length > 0
                                         &&
                                         imagePreviews.length === 0
                                         &&
@@ -1416,7 +1416,7 @@ export default function HotelDashboard() {
                                             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
 
                                                 {
-                                                    editingHotel.images.map(
+                                                    editingAccommodation.images.map(
                                                         image => (
 
                                                             <img
@@ -1426,7 +1426,7 @@ export default function HotelDashboard() {
                                                                 src={
                                                                     image.image_url
                                                                 }
-                                                                alt="Hotel"
+                                                                alt="Accommodation"
                                                                 className="h-28 w-full rounded-xl object-cover"
                                                             />
                                                         )
@@ -1459,7 +1459,7 @@ export default function HotelDashboard() {
                                                                 src={
                                                                     preview
                                                                 }
-                                                                alt={`Hotel preview ${index + 1}`}
+                                                                alt={`Accommodation preview ${index + 1}`}
                                                                 className="h-28 w-full rounded-xl object-cover"
                                                             />
                                                         )
@@ -1512,11 +1512,11 @@ export default function HotelDashboard() {
                                         <div>
 
                                             <h2 className="font-black text-slate-900">
-                                                Hotel Location
+                                                Accommodation Location
                                             </h2>
 
                                             <p className="text-sm text-slate-500">
-                                                Select the exact Hotel location used by nearby-service discovery.
+                                                Select the exact Accommodation location used by nearby-service discovery.
                                             </p>
 
                                         </div>
@@ -1563,7 +1563,7 @@ export default function HotelDashboard() {
 
 
                                     <p className="mt-3 text-xs leading-5 text-slate-500">
-                                        The map-derived location is only a positioning aid. ATHARAMAN keeps the official Hotel address entered above as the human-readable Hotel address.
+                                        The map-derived location is only a positioning aid. ATHARAMAN keeps the official Accommodation address entered above as the human-readable Accommodation address.
                                     </p>
 
                                 </div>
@@ -1613,7 +1613,7 @@ export default function HotelDashboard() {
                                                 ? 'Saving...'
                                                 : isEditing
                                                     ? 'Save Changes'
-                                                    : 'Create Hotel'
+                                                    : 'Create Accommodation'
                                         }
 
                                     </button>
@@ -1625,7 +1625,7 @@ export default function HotelDashboard() {
                     }
 
 
-                    {/* HOTEL LIST */}
+                    {/* ACCOMMODATION LIST */}
 
                     {
                         !showingForm
@@ -1635,7 +1635,7 @@ export default function HotelDashboard() {
                             <div className="mt-8">
 
                                 {
-                                    hotels.length
+                                    accommodations.length
                                     ===
                                     0
                                         ? (
@@ -1648,11 +1648,11 @@ export default function HotelDashboard() {
                                                 />
 
                                                 <h2 className="mt-4 text-lg font-black text-slate-800">
-                                                    No Hotels yet
+                                                    No Accommodations yet
                                                 </h2>
 
                                                 <p className="mt-2 text-sm text-slate-500">
-                                                    Your Hotel Owner role is active, but this BusinessProfile does not have any Hotel listings yet.
+                                                    Your Accommodation Owner role is active, but this BusinessProfile does not have any Accommodation listings yet.
                                                 </p>
 
 
@@ -1668,7 +1668,7 @@ export default function HotelDashboard() {
                                                         size={17}
                                                     />
 
-                                                    Add First Hotel
+                                                    Add First Accommodation
 
                                                 </button>
 
@@ -1679,31 +1679,31 @@ export default function HotelDashboard() {
                                             <div className="grid items-stretch gap-6 lg:grid-cols-2">
 
                                                 {
-                                                    hotels.map(
-                                                        hotel => (
+                                                    accommodations.map(
+                                                        accommodation => (
 
-                                                            <HotelCard
+                                                            <AccommodationCard
                                                                 key={
-                                                                    hotel.id
+                                                                    accommodation.id
                                                                 }
-                                                                hotel={
-                                                                    hotel
+                                                                accommodation={
+                                                                    accommodation
                                                                 }
                                                                 deleting={
                                                                     deletingId
                                                                     ===
-                                                                    hotel.id
+                                                                    accommodation.id
                                                                 }
                                                                 onEdit={
                                                                     () =>
                                                                         openEdit(
-                                                                            hotel,
+                                                                            accommodation,
                                                                         )
                                                                 }
                                                                 onDelete={
                                                                     () =>
-                                                                        deleteHotel(
-                                                                            hotel,
+                                                                        deleteAccommodation(
+                                                                            accommodation,
                                                                         )
                                                                 }
                                                             />
@@ -1730,12 +1730,12 @@ export default function HotelDashboard() {
 
 /*
 |--------------------------------------------------------------------------
-| Hotel card
+| Accommodation card
 |--------------------------------------------------------------------------
 */
 
-function HotelCard({
-    hotel,
+function AccommodationCard({
+    accommodation,
     deleting,
     onEdit,
     onDelete,
@@ -1744,16 +1744,16 @@ function HotelCard({
     const primaryImage =
         useMemo(
             () =>
-                hotel.images?.find(
+                accommodation.images?.find(
                     image =>
                         image.is_primary,
                 )
                 ??
-                hotel.images?.[0]
+                accommodation.images?.[0]
                 ??
                 null,
             [
-                hotel.images,
+                accommodation.images,
             ],
         );
 
@@ -1773,7 +1773,7 @@ function HotelCard({
                                     primaryImage.image_url
                                 }
                                 alt={
-                                    hotel.hotel_name
+                                    accommodation.accommodation_name
                                 }
                                 className="h-full w-full object-cover"
                             />
@@ -1800,7 +1800,7 @@ function HotelCard({
                     <div>
 
                         <h2 className="text-xl font-black text-slate-900">
-                            {hotel.hotel_name}
+                            {accommodation.accommodation_name}
                         </h2>
 
                         <div className="mt-2 flex items-start gap-2 text-sm text-slate-500">
@@ -1811,7 +1811,7 @@ function HotelCard({
                             />
 
                             <span className="leading-6">
-                                {hotel.address}
+                                {accommodation.address}
                             </span>
 
                         </div>
@@ -1820,7 +1820,7 @@ function HotelCard({
 
 
                     <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-black capitalize text-blue-700">
-                        {hotel.budget_tier?.replaceAll('_', ' ')}
+                        {accommodation.budget_tier?.replaceAll('_', ' ')}
                     </span>
 
                 </div>
@@ -1830,28 +1830,28 @@ function HotelCard({
 
                     <Info
                         label="Contact Number"
-                        value={hotel.contact_number || 'Not provided'}
+                        value={accommodation.contact_number || 'Not provided'}
                     />
 
                     <Info
                         label="WhatsApp"
-                        value={hotel.whatsapp_number || 'Not provided'}
+                        value={accommodation.whatsapp_number || 'Not provided'}
                     />
 
                     <Info
                         label="Email"
-                        value={hotel.email || 'Not provided'}
+                        value={accommodation.email || 'Not provided'}
                     />
 
                     <Info
                         label="Capacity"
-                        value={`${hotel.max_total_capacity} guests`}
+                        value={`${accommodation.max_total_capacity} guests`}
                     />
 
                     <Info
                         label="Pricing Model"
                         value={
-                            hotel.pricing_model
+                            accommodation.pricing_model
                                 ?.replaceAll('_', ' ')
                         }
                     />
@@ -1860,7 +1860,7 @@ function HotelCard({
                         label="Base Price"
                         value={
                             `LKR ${Number(
-                                hotel.base_price
+                                accommodation.base_price
                             ).toLocaleString()}`
                         }
                     />
@@ -1868,7 +1868,7 @@ function HotelCard({
                     <Info
                         label="Wheelchair Accessible"
                         value={
-                            hotel.is_wheelchair_accessible
+                            accommodation.is_wheelchair_accessible
                                 ? 'Yes'
                                 : 'No'
                         }
@@ -1877,9 +1877,9 @@ function HotelCard({
                     <Info
                         label="Rating"
                         value={
-                            hotel.reviews_avg_rating
+                            accommodation.reviews_avg_rating
                                 ? `${Number(
-                                    hotel.reviews_avg_rating
+                                    accommodation.reviews_avg_rating
                                 ).toFixed(1)} / 5`
                                 : 'No ratings yet'
                         }
@@ -1888,7 +1888,7 @@ function HotelCard({
                     <Info
                         label="Reviews"
                         value={
-                            hotel.reviews_count
+                            accommodation.reviews_count
                                 ?? 0
                         }
                     />
@@ -1896,8 +1896,8 @@ function HotelCard({
                     <Info
                         label="Coordinates"
                         value={
-                            hotel.latitude && hotel.longitude
-                                ? `${Number(hotel.latitude).toFixed(6)}, ${Number(hotel.longitude).toFixed(6)}`
+                            accommodation.latitude && accommodation.longitude
+                                ? `${Number(accommodation.latitude).toFixed(6)}, ${Number(accommodation.longitude).toFixed(6)}`
                                 : 'Not available'
                         }
                     />
@@ -1914,7 +1914,7 @@ function HotelCard({
                     <div className="mt-2 max-h-32 overflow-y-auto rounded-lg bg-slate-50 p-3">
 
                         <p className="whitespace-pre-line text-sm leading-6 text-slate-600">
-                            {hotel.description || 'No description provided.'}
+                            {accommodation.description || 'No description provided.'}
                         </p>
 
                     </div>

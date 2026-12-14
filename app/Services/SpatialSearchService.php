@@ -3,8 +3,9 @@
 namespace App\Services;
 
 use App\Models\Guide;
-use App\Models\Hotel;
+use App\Models\Accommodation;
 use App\Models\Location;
+use App\Models\Restaurant;
 use App\Models\Shop;
 use App\Models\Vehicle;
 
@@ -31,15 +32,15 @@ class SpatialSearchService
 
         /*
         |--------------------------------------------------------------------------
-        | HOTELS
+        | ACCOMMODATIONS
         |--------------------------------------------------------------------------
         */
 
-        $hotels =
-            Hotel::query()
+        $accommodations =
+            Accommodation::query()
 
                 ->select(
-                    'hotels.*'
+                    'accommodations.*'
                 )
 
                 ->selectRaw(
@@ -106,9 +107,96 @@ class SpatialSearchService
                 ->get();
 
 
-        $hotels->each(
-            fn (Hotel $hotel) =>
-                $hotel->makeHidden([
+        $accommodations->each(
+            fn (Accommodation $accommodation) =>
+                $accommodation->makeHidden([
+                    'contact_number',
+                    'whatsapp_number',
+                    'email',
+                ])
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESTAURANTS & CAFES
+        |--------------------------------------------------------------------------
+        */
+
+        $restaurants =
+            Restaurant::query()
+
+                ->select(
+                    'restaurants.*'
+                )
+
+                ->selectRaw(
+                    '
+                    ST_X(coordinates::geometry) AS longitude,
+                    ST_Y(coordinates::geometry) AS latitude,
+
+                    ST_Distance(
+                        coordinates,
+                        (
+                            SELECT coordinates
+                            FROM locations
+                            WHERE id = ?
+                        )
+                    ) AS distance_meters
+                    ',
+                    [
+                        $location->id
+                    ]
+                )
+
+                ->whereRaw(
+                    '
+                    ST_DWithin(
+                        coordinates,
+                        (
+                            SELECT coordinates
+                            FROM locations
+                            WHERE id = ?
+                        ),
+                        ?
+                    )
+                    ',
+                    [
+                        $location->id,
+                        $radius,
+                    ]
+                )
+
+                ->with([
+                    'images' =>
+                        fn ($query) =>
+                            $query->where(
+                                'is_primary',
+                                true
+                            ),
+
+                    'businessProfile:id,role_id,display_name',
+                ])
+
+                ->withAvg(
+                    'reviews',
+                    'rating'
+                )
+
+                ->withCount(
+                    'reviews'
+                )
+
+                ->orderBy(
+                    'distance_meters'
+                )
+
+                ->get();
+
+
+        $restaurants->each(
+            fn (Restaurant $restaurant) =>
+                $restaurant->makeHidden([
                     'contact_number',
                     'whatsapp_number',
                     'email',
@@ -444,8 +532,11 @@ class SpatialSearchService
                     $radius,
 
                 'candidate_counts' => [
-                    'hotels' =>
-                        $hotels->count(),
+                    'accommodations' =>
+                        $accommodations->count(),
+
+                    'restaurants' =>
+                        $restaurants->count(),
 
                     'guides' =>
                         $guides->count(),
@@ -482,8 +573,11 @@ class SpatialSearchService
             ],
 
             'candidates' => [
-                'hotels' =>
-                    $hotels,
+                'accommodations' =>
+                    $accommodations,
+
+                'restaurants' =>
+                    $restaurants,
 
                 'guides' =>
                     $guides,

@@ -3,8 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Models\Guide;
-use App\Models\Hotel;
+use App\Models\Accommodation;
 use App\Models\Location;
+use App\Models\Restaurant;
 use App\Models\Shop;
 use App\Models\ShopItem;
 use App\Models\Vehicle;
@@ -25,14 +26,15 @@ class VerifyResearchCatalogue extends Command
 
         $counts = [
             'Locations' => Location::count(),
-            'Hotels' => Hotel::count(),
+            'Accommodations' => Accommodation::count(),
+            'Restaurants' => Restaurant::count(),
             'Guides' => Guide::count(),
             'Shops' => Shop::count(),
             'ShopItems' => ShopItem::count(),
             'Vehicles' => Vehicle::count(),
         ];
 
-        $coordinateTables = ['locations', 'hotels', 'guides', 'shops', 'vehicles'];
+        $coordinateTables = ['locations', 'accommodations', 'restaurants', 'guides', 'shops', 'vehicles'];
         $coordinateFailures = [];
 
         foreach ($coordinateTables as $table) {
@@ -50,7 +52,8 @@ class VerifyResearchCatalogue extends Command
 
         $rows = [
             ['Locations', $counts['Locations'], $counts['Locations'] >= 25 ? 'PASS' : 'FAIL'],
-            ['Hotels', $counts['Hotels'], $counts['Hotels'] >= 25 ? 'PASS' : 'FAIL'],
+            ['Accommodations', $counts['Accommodations'], $counts['Accommodations'] >= 25 ? 'PASS' : 'FAIL'],
+            ['Restaurants', $counts['Restaurants'], $counts['Restaurants'] >= 20 ? 'PASS' : 'FAIL'],
             ['Guides', $counts['Guides'], $counts['Guides'] >= 20 ? 'PASS' : 'FAIL'],
             ['Shops', $counts['Shops'], $counts['Shops'] >= 10 ? 'PASS' : 'FAIL'],
             ['ShopItems', $counts['ShopItems'], $counts['ShopItems'] >= 50 ? 'PASS' : 'FAIL'],

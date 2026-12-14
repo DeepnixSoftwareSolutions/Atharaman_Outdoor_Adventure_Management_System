@@ -11,7 +11,8 @@ class BusinessRoleService
 {
     public const BUSINESS_ROLES = [
         'guide',
-        'hotel_owner',
+        'accommodation_owner',
+        'restaurant_owner',
         'shop_owner',
         'vehicle_owner',
     ];
@@ -206,7 +207,7 @@ class BusinessRoleService
      * Deletes:
      *
      * BusinessProfile
-     * → Guide/Hotels/Shops/Vehicles
+     * → Guide/Accommodations/Restaurants/Shops/Vehicles
      * → ShopItems
      * → related images/reviews
      *

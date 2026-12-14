@@ -337,8 +337,8 @@ export default function CatalogPage({
                                                         key={item.id}
                                                         {...{
                                                             [
-                                                                title === 'Hotels'
-                                                                    ? 'hotel'
+                                                                title === 'Accommodations'
+                                                                    ? 'accommodation'
                                                                     : title === 'Guides'
                                                                         ? 'guide'
                                                                         : title === 'Vehicles'

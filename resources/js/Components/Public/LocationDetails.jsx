@@ -27,7 +27,8 @@ import {
 
 
 import PublicLayout from '@/Layouts/PublicLayout';
-import HotelCard from '@/Components/Public/Catalog/HotelCard';
+import AccommodationCard from '@/Components/Public/Catalog/AccommodationCard';
+import RestaurantCard from '@/Components/Public/Catalog/RestaurantCard';
 import GuideCard from '@/Components/Public/Catalog/GuideCard';
 import VehicleCard from '@/Components/Public/Catalog/VehicleCard';
 import ShopItemCard from '@/Components/Public/Catalog/ShopItemCard';
@@ -78,7 +79,8 @@ export default function LocationDetails({
         bundle,
         setBundle
     ] = useState({
-        hotels: [],
+        accommodations: [],
+        restaurants: [],
         guides: [],
         vehicles: [],
         shop_items: [],
@@ -208,7 +210,8 @@ export default function LocationDetails({
                     data.bundle
                     ??
                     {
-                        hotels: [],
+                        accommodations: [],
+                        restaurants: [],
                         guides: [],
                         vehicles: [],
                         shop_items: [],
@@ -223,7 +226,8 @@ export default function LocationDetails({
                 );
 
                 setBundle({
-                    hotels: [],
+                    accommodations: [],
+                    restaurants: [],
                     guides: [],
                     vehicles: [],
                     shop_items: [],
@@ -822,7 +826,7 @@ export default function LocationDetails({
                             </h2>
 
                             <p className="mt-3 max-w-3xl text-slate-500">
-                                Explore hotels, local guides, transport and rental gear within 30 km of this destination. Nearby services are ordered by customer ratings.
+                                Explore accommodations, restaurants & cafes, local guides, transport and rental gear within 30 km of this destination. Nearby services are ordered by customer ratings.
                             </p>
 
                         </div>
@@ -851,21 +855,47 @@ export default function LocationDetails({
 
                                         <NearbyServicesSection
                                             title="Places to Stay"
-                                            subtitle={`Hotels suitable for your visit to ${location.name}.`}
+                                            subtitle={`Accommodations suitable for your visit to ${location.name}.`}
                                             items={
-                                                bundle.hotels
+                                                bundle.accommodations
                                                 ??
                                                 []
                                             }
                                             renderItem={
-                                                hotel => (
+                                                accommodation => (
 
-                                                    <HotelCard
-                                                        hotel={hotel}
+                                                    <AccommodationCard
+                                                        accommodation={accommodation}
                                                         onClick={
                                                             () =>
                                                                 router.visit(
-                                                                    `/hotels/${hotel.id}`
+                                                                    `/accommodations/${accommodation.id}`
+                                                                )
+                                                        }
+                                                    />
+
+                                                )
+                                            }
+                                        />
+
+
+                                        <NearbyServicesSection
+                                            title="Restaurants & Cafes"
+                                            subtitle={`Places to eat and grab coffee near ${location.name}.`}
+                                            items={
+                                                bundle.restaurants
+                                                ??
+                                                []
+                                            }
+                                            renderItem={
+                                                restaurant => (
+
+                                                    <RestaurantCard
+                                                        restaurant={restaurant}
+                                                        onClick={
+                                                            () =>
+                                                                router.visit(
+                                                                    `/restaurants/${restaurant.id}`
                                                                 )
                                                         }
                                                     />
@@ -955,7 +985,13 @@ export default function LocationDetails({
 
                                         {
                                             (
-                                                bundle.hotels?.length
+                                                bundle.accommodations?.length
+                                                ??
+                                                0
+                                            ) === 0
+                                            &&
+                                            (
+                                                bundle.restaurants?.length
                                                 ??
                                                 0
                                             ) === 0

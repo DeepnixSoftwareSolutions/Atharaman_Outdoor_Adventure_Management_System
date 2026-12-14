@@ -4,7 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 
-use App\Models\Hotel;
+use App\Models\MenuItem;
+use App\Models\Restaurant;
 
 use App\Services\ProviderListingService;
 
@@ -12,7 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 
-class HotelController extends Controller
+class RestaurantController extends Controller
 {
     public function __construct(
         protected ProviderListingService $listingService
@@ -32,7 +33,7 @@ class HotelController extends Controller
 
         return [
 
-            'hotel_name' => [
+            'restaurant_name' => [
                 $required,
                 'string',
                 'max:255',
@@ -68,26 +69,50 @@ class HotelController extends Controller
                 'max:255',
             ],
 
+            'restaurant_type' => [
+                $required,
+                'in:restaurant,cafe,local_eatery,bakery,street_food',
+            ],
+
+            'cuisine' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
             'budget_tier' => [
                 $required,
                 'in:budget,mid_range,luxury',
             ],
 
-            'pricing_model' => [
-                $required,
-                'in:per_room,per_person',
-            ],
-
-            'base_price' => [
+            'avg_price_per_person' => [
                 $required,
                 'numeric',
                 'min:0',
             ],
 
-            'max_total_capacity' => [
-                $required,
-                'integer',
-                'min:1',
+            'opening_time' => [
+                'nullable',
+                'date_format:H:i,H:i:s',
+            ],
+
+            'closing_time' => [
+                'nullable',
+                'date_format:H:i,H:i:s',
+            ],
+
+            'offers_takeaway' => [
+                $creating
+                    ? 'nullable'
+                    : 'sometimes',
+                'boolean',
+            ],
+
+            'is_vegetarian_friendly' => [
+                $creating
+                    ? 'nullable'
+                    : 'sometimes',
+                'boolean',
             ],
 
             'is_wheelchair_accessible' => [
@@ -135,7 +160,7 @@ class HotelController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function myHotels(
+    public function myRestaurants(
         Request $request
     ): JsonResponse {
 
@@ -144,13 +169,13 @@ class HotelController extends Controller
                 ->listingService
                 ->profileForUser(
                     $request->user(),
-                    'hotel_owner'
+                    'restaurant_owner'
                 );
 
 
-        $hotels =
-            Hotel::query()
-                ->select('hotels.*')
+        $restaurants =
+            Restaurant::query()
+                ->select('restaurants.*')
                 ->selectRaw(
                     '
                     ST_X(coordinates::geometry) AS longitude,
@@ -165,9 +190,10 @@ class HotelController extends Controller
                     'reviews',
                     'rating'
                 )
-                ->withCount(
-                    'reviews'
-                )
+                ->withCount([
+                    'reviews',
+                    'menuItems',
+                ])
                 ->where(
                     'business_profile_id',
                     $profile->id
@@ -177,7 +203,7 @@ class HotelController extends Controller
 
 
         return response()->json(
-            $hotels
+            $restaurants
         );
     }
 
@@ -191,7 +217,7 @@ class HotelController extends Controller
                 ->listingService
                 ->profileForUser(
                     $request->user(),
-                    'hotel_owner'
+                    'restaurant_owner'
                 );
 
 
@@ -203,11 +229,11 @@ class HotelController extends Controller
             );
 
 
-        $hotel =
-            new Hotel();
+        $restaurant =
+            new Restaurant();
 
 
-        $hotel->fill(
+        $restaurant->fill(
             collect($validated)
                 ->except([
                     'latitude',
@@ -218,14 +244,14 @@ class HotelController extends Controller
         );
 
 
-        $hotel->business_profile_id =
+        $restaurant->business_profile_id =
             $profile->id;
 
 
         $this
             ->listingService
             ->setCoordinates(
-                $hotel,
+                $restaurant,
                 $validated[
                     'latitude'
                 ],
@@ -235,13 +261,13 @@ class HotelController extends Controller
             );
 
 
-        $hotel->save();
+        $restaurant->save();
 
 
         $this
             ->listingService
             ->storeImages(
-                $hotel,
+                $restaurant,
                 $request
                     ->file(
                         'images'
@@ -252,10 +278,10 @@ class HotelController extends Controller
         return response()->json(
             [
                 'message' =>
-                    'Hotel created successfully.',
+                    'Restaurant created successfully.',
 
-                'hotel' =>
-                    $hotel
+                'restaurant' =>
+                    $restaurant
                         ->load([
                             'images',
                             'businessProfile.role:id,name,display_name',
@@ -271,8 +297,8 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::findOrFail(
+        $restaurant =
+            Restaurant::findOrFail(
                 $id
             );
 
@@ -281,7 +307,7 @@ class HotelController extends Controller
             ->listingService
             ->authorizeListingOwner(
                 $request->user(),
-                $hotel
+                $restaurant
             );
 
 
@@ -293,7 +319,7 @@ class HotelController extends Controller
             );
 
 
-        $hotel->fill(
+        $restaurant->fill(
             collect($validated)
                 ->except([
                     'latitude',
@@ -318,7 +344,7 @@ class HotelController extends Controller
             $this
                 ->listingService
                 ->setCoordinates(
-                    $hotel,
+                    $restaurant,
                     $validated[
                         'latitude'
                     ],
@@ -329,7 +355,7 @@ class HotelController extends Controller
         }
 
 
-        $hotel->save();
+        $restaurant->save();
 
 
         if (
@@ -341,7 +367,7 @@ class HotelController extends Controller
             $this
                 ->listingService
                 ->replaceImages(
-                    $hotel,
+                    $restaurant,
                     $request
                         ->file(
                             'images'
@@ -352,10 +378,10 @@ class HotelController extends Controller
 
         return response()->json([
             'message' =>
-                'Hotel updated successfully.',
+                'Restaurant updated successfully.',
 
-            'hotel' =>
-                $hotel
+            'restaurant' =>
+                $restaurant
                     ->fresh()
                     ->load([
                         'images',
@@ -370,8 +396,8 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::findOrFail(
+        $restaurant =
+            Restaurant::findOrFail(
                 $id
             );
 
@@ -380,16 +406,16 @@ class HotelController extends Controller
             ->listingService
             ->authorizeListingOwner(
                 $request->user(),
-                $hotel
+                $restaurant
             );
 
 
-        $hotel->delete();
+        $restaurant->delete();
 
 
         return response()->json([
             'message' =>
-                'Hotel deleted successfully.'
+                'Restaurant deleted successfully.'
         ]);
     }
 
@@ -405,8 +431,8 @@ class HotelController extends Controller
     ): JsonResponse {
 
         $query =
-            Hotel::query()
-                ->select('hotels.*')
+            Restaurant::query()
+                ->select('restaurants.*')
                 ->selectRaw(
                     '
                     ST_X(coordinates::geometry) AS longitude,
@@ -426,6 +452,9 @@ class HotelController extends Controller
                 ->withAvg(
                     'reviews',
                     'rating'
+                )
+                ->withCount(
+                    'menuItems'
                 );
 
 
@@ -444,7 +473,7 @@ class HotelController extends Controller
 
                     $inner
                         ->where(
-                            'hotel_name',
+                            'restaurant_name',
                             'ilike',
                             "%{$search}%"
                         )
@@ -503,9 +532,9 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::query()
-                ->select('hotels.*')
+        $restaurant =
+            Restaurant::query()
+                ->select('restaurants.*')
                 ->selectRaw(
                     '
                     ST_X(coordinates::geometry) AS longitude,
@@ -514,6 +543,7 @@ class HotelController extends Controller
                 )
                 ->with([
                     'images',
+                    'menuItems' => fn ($q) => $q->with('images')->orderBy('category')->orderBy('item_name'),
                     'reviews.user:id,name',
 
                     'businessProfile' =>
@@ -533,7 +563,7 @@ class HotelController extends Controller
 
 
         return response()->json(
-            $hotel
+            $restaurant
         );
     }
 
@@ -564,15 +594,15 @@ class HotelController extends Controller
                     $validated[
                         'business_profile_id'
                     ],
-                    'hotel_owner'
+                    'restaurant_owner'
                 );
 
 
-        $hotel =
-            new Hotel();
+        $restaurant =
+            new Restaurant();
 
 
-        $hotel->fill(
+        $restaurant->fill(
             collect($validated)
                 ->except([
                     'business_profile_id',
@@ -584,14 +614,14 @@ class HotelController extends Controller
         );
 
 
-        $hotel->business_profile_id =
+        $restaurant->business_profile_id =
             $profile->id;
 
 
         $this
             ->listingService
             ->setCoordinates(
-                $hotel,
+                $restaurant,
                 $validated[
                     'latitude'
                 ],
@@ -601,13 +631,13 @@ class HotelController extends Controller
             );
 
 
-        $hotel->save();
+        $restaurant->save();
 
 
         $this
             ->listingService
             ->storeImages(
-                $hotel,
+                $restaurant,
                 $request
                     ->file(
                         'images'
@@ -618,10 +648,10 @@ class HotelController extends Controller
         return response()->json(
             [
                 'message' =>
-                    'Hotel created by administrator.',
+                    'Restaurant created by administrator.',
 
-                'hotel' =>
-                    $hotel
+                'restaurant' =>
+                    $restaurant
                         ->load([
                             'images',
                             'businessProfile.user:id,name,email',
@@ -637,8 +667,8 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::findOrFail(
+        $restaurant =
+            Restaurant::findOrFail(
                 $id
             );
 
@@ -651,7 +681,7 @@ class HotelController extends Controller
             );
 
 
-        $hotel->fill(
+        $restaurant->fill(
             collect($validated)
                 ->except([
                     'latitude',
@@ -676,7 +706,7 @@ class HotelController extends Controller
             $this
                 ->listingService
                 ->setCoordinates(
-                    $hotel,
+                    $restaurant,
                     $validated[
                         'latitude'
                     ],
@@ -687,7 +717,7 @@ class HotelController extends Controller
         }
 
 
-        $hotel->save();
+        $restaurant->save();
 
 
         if (
@@ -699,7 +729,7 @@ class HotelController extends Controller
             $this
                 ->listingService
                 ->replaceImages(
-                    $hotel,
+                    $restaurant,
                     $request
                         ->file(
                             'images'
@@ -710,10 +740,10 @@ class HotelController extends Controller
 
         return response()->json([
             'message' =>
-                'Hotel updated by administrator.',
+                'Restaurant updated by administrator.',
 
-            'hotel' =>
-                $hotel
+            'restaurant' =>
+                $restaurant
                     ->fresh()
                     ->load([
                         'images',
@@ -727,18 +757,174 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::findOrFail(
+        $restaurant =
+            Restaurant::findOrFail(
                 $id
             );
 
 
-        $hotel->delete();
+        $restaurant->delete();
 
 
         return response()->json([
             'message' =>
-                'Hotel deleted by administrator.'
+                'Restaurant deleted by administrator.'
+        ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | MENU ITEMS (VENDOR & ADMIN)
+    |--------------------------------------------------------------------------
+    */
+
+    private function menuItemValidationRules(bool $creating): array
+    {
+        $required = $creating ? 'required' : 'sometimes';
+
+        return [
+            'item_name' => [$required, 'string', 'max:255'],
+            'category' => [
+                $required,
+                'in:breakfast,rice_and_curry,kottu_and_roti,main_course,seafood,snacks_short_eats,desserts,beverages,other',
+            ],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'price' => [$required, 'numeric', 'min:0'],
+            'is_vegetarian' => [$creating ? 'nullable' : 'sometimes', 'boolean'],
+            'is_available' => [$creating ? 'nullable' : 'sometimes', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:8192'],
+        ];
+    }
+
+    public function myMenuItems(Request $request, int $restaurantId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $this->listingService->authorizeListingOwner($request->user(), $restaurant);
+
+        $items = $restaurant->menuItems()
+            ->with('images')
+            ->orderBy('category')
+            ->orderBy('item_name')
+            ->get();
+
+        return response()->json($items);
+    }
+
+    public function storeMenuItem(Request $request, int $restaurantId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $this->listingService->authorizeListingOwner($request->user(), $restaurant);
+
+        $validated = $request->validate($this->menuItemValidationRules(true));
+
+        $item = $restaurant->menuItems()->create(
+            collect($validated)->except('image')->toArray()
+        );
+
+        if ($request->hasFile('image')) {
+            $this->listingService->storeSingleImage($item, $request->file('image'));
+        }
+
+        return response()->json([
+            'message' => 'Menu item added successfully.',
+            'menu_item' => $item->load('images'),
+        ], 201);
+    }
+
+    public function updateMenuItem(Request $request, int $restaurantId, int $itemId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $this->listingService->authorizeListingOwner($request->user(), $restaurant);
+
+        $item = $restaurant->menuItems()->findOrFail($itemId);
+        $validated = $request->validate($this->menuItemValidationRules(false));
+
+        $item->fill(collect($validated)->except('image')->toArray());
+        $item->save();
+
+        if ($request->hasFile('image')) {
+            $this->listingService->replaceSingleImage($item, $request->file('image'));
+        }
+
+        return response()->json([
+            'message' => 'Menu item updated successfully.',
+            'menu_item' => $item->fresh()->load('images'),
+        ]);
+    }
+
+    public function destroyMenuItem(Request $request, int $restaurantId, int $itemId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $this->listingService->authorizeListingOwner($request->user(), $restaurant);
+
+        $item = $restaurant->menuItems()->findOrFail($itemId);
+        $item->delete();
+
+        return response()->json([
+            'message' => 'Menu item deleted successfully.',
+        ]);
+    }
+
+    public function adminMenuItems(int $restaurantId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+
+        $items = $restaurant->menuItems()
+            ->with('images')
+            ->orderBy('category')
+            ->orderBy('item_name')
+            ->get();
+
+        return response()->json($items);
+    }
+
+    public function adminStoreMenuItem(Request $request, int $restaurantId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $validated = $request->validate($this->menuItemValidationRules(true));
+
+        $item = $restaurant->menuItems()->create(
+            collect($validated)->except('image')->toArray()
+        );
+
+        if ($request->hasFile('image')) {
+            $this->listingService->storeSingleImage($item, $request->file('image'));
+        }
+
+        return response()->json([
+            'message' => 'Menu item added by administrator.',
+            'menu_item' => $item->load('images'),
+        ], 201);
+    }
+
+    public function adminUpdateMenuItem(Request $request, int $restaurantId, int $itemId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $item = $restaurant->menuItems()->findOrFail($itemId);
+        $validated = $request->validate($this->menuItemValidationRules(false));
+
+        $item->fill(collect($validated)->except('image')->toArray());
+        $item->save();
+
+        if ($request->hasFile('image')) {
+            $this->listingService->replaceSingleImage($item, $request->file('image'));
+        }
+
+        return response()->json([
+            'message' => 'Menu item updated by administrator.',
+            'menu_item' => $item->fresh()->load('images'),
+        ]);
+    }
+
+    public function adminDestroyMenuItem(int $restaurantId, int $itemId): JsonResponse
+    {
+        $restaurant = Restaurant::findOrFail($restaurantId);
+        $item = $restaurant->menuItems()->findOrFail($itemId);
+        $item->delete();
+
+        return response()->json([
+            'message' => 'Menu item deleted by administrator.',
         ]);
     }
 }

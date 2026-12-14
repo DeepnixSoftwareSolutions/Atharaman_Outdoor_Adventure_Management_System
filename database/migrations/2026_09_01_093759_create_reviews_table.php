@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             
             // Polymorphic Columns: reviewable_id (BigInt) and reviewable_type (Varchar)
-            // Matches: Location, Guide, Hotel, Vehicle, ShopItem
+            // Matches: Location, Guide, Accommodation, Vehicle, ShopItem
             $table->morphs('reviewable'); 
             
             $table->unsignedTinyInteger('rating'); // Constraint: 1 to 5

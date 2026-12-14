@@ -4,14 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
-class Hotel extends Model
+class Restaurant extends Model
 {
     protected $fillable = [
         'business_profile_id',
 
-        'hotel_name',
+        'restaurant_name',
         'description',
         'address',
 
@@ -19,24 +20,30 @@ class Hotel extends Model
         'whatsapp_number',
         'email',
 
+        'restaurant_type',
+        'cuisine',
+
         'budget_tier',
-        'pricing_model',
+        'avg_price_per_person',
 
-        'base_price',
-        'max_total_capacity',
+        'opening_time',
+        'closing_time',
 
+        'offers_takeaway',
+        'is_vegetarian_friendly',
         'is_wheelchair_accessible',
     ];
 
     protected $casts = [
-        'base_price' => 'decimal:2',
-        'max_total_capacity' => 'integer',
+        'avg_price_per_person' => 'decimal:2',
+        'offers_takeaway' => 'boolean',
+        'is_vegetarian_friendly' => 'boolean',
         'is_wheelchair_accessible' => 'boolean',
     ];
 
 
     /**
-     * Hotel business profile that owns this listing.
+     * Restaurant business profile that owns this listing.
      */
     public function businessProfile(): BelongsTo
     {
@@ -46,7 +53,7 @@ class Hotel extends Model
     }
 
     /**
-     * Reviews for this Hotel.
+     * Reviews for this Restaurant.
      */
     public function reviews(): MorphMany
     {
@@ -65,7 +72,15 @@ class Hotel extends Model
     }
 
     /**
-     * Hotel images.
+     * Food & beverage menu items served at this Restaurant / Cafe.
+     */
+    public function menuItems(): HasMany
+    {
+        return $this->hasMany(MenuItem::class);
+    }
+
+    /**
+     * Restaurant images.
      */
     public function images(): MorphMany
     {
@@ -78,17 +93,22 @@ class Hotel extends Model
     protected static function booted(): void
     {
         static::deleting(
-            function (Hotel $hotel) {
+            function (Restaurant $restaurant) {
 
-                $hotel
+                $restaurant
+                    ->menuItems()
+                    ->get()
+                    ->each(fn (MenuItem $item) => $item->delete());
+
+                $restaurant
                     ->images()
                     ->delete();
 
-                $hotel
+                $restaurant
                     ->reviews()
                     ->delete();
 
-                $hotel
+                $restaurant
                     ->interactions()
                     ->delete();
             }

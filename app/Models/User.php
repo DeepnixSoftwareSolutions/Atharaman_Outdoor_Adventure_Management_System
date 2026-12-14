@@ -159,7 +159,8 @@ class User extends Authenticatable
     {
         return $this->hasAnyRole([
             'guide',
-            'hotel_owner',
+            'accommodation_owner',
+            'restaurant_owner',
             'shop_owner',
             'vehicle_owner'
         ]);

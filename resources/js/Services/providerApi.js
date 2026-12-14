@@ -72,41 +72,91 @@ export const providerApi = {
 
     /*
     |--------------------------------------------------------------------------
-    | HOTELS
+    | ACCOMMODATIONS
     |--------------------------------------------------------------------------
     */
 
-    getHotels: () =>
+    getAccommodations: () =>
         api.get(
-            '/api/vendor/hotels',
+            '/api/vendor/accommodations',
         ),
 
 
-    createHotel: (
+    createAccommodation: (
         formData,
     ) =>
         api.post(
-            '/api/vendor/hotels',
+            '/api/vendor/accommodations',
             formData,
         ),
 
 
-    updateHotel: (
-        hotelId,
+    updateAccommodation: (
+        accommodationId,
         formData,
     ) =>
         multipartUpdate(
-            `/api/vendor/hotels/${hotelId}`,
+            `/api/vendor/accommodations/${accommodationId}`,
             formData,
         ),
 
 
-    deleteHotel: (
-        hotelId,
+    deleteAccommodation: (
+        accommodationId,
     ) =>
         api.delete(
-            `/api/vendor/hotels/${hotelId}`,
+            `/api/vendor/accommodations/${accommodationId}`,
         ),
+
+    /*
+    |--------------------------------------------------------------------------
+    | RESTAURANTS & CAFES
+    |--------------------------------------------------------------------------
+    */
+
+    getRestaurants: () =>
+        api.get(
+            '/api/vendor/restaurants',
+        ),
+
+
+    createRestaurant: (
+        formData,
+    ) =>
+        api.post(
+            '/api/vendor/restaurants',
+            formData,
+        ),
+
+
+    updateRestaurant: (
+        restaurantId,
+        formData,
+    ) =>
+        multipartUpdate(
+            `/api/vendor/restaurants/${restaurantId}`,
+            formData,
+        ),
+
+
+    deleteRestaurant: (
+        restaurantId,
+    ) =>
+        api.delete(
+            `/api/vendor/restaurants/${restaurantId}`,
+        ),
+
+    getMenuItems: (restaurantId) =>
+        api.get(`/api/vendor/restaurants/${restaurantId}/menu-items`),
+
+    createMenuItem: (restaurantId, formData) =>
+        api.post(`/api/vendor/restaurants/${restaurantId}/menu-items`, formData),
+
+    updateMenuItem: (restaurantId, itemId, formData) =>
+        multipartUpdate(`/api/vendor/restaurants/${restaurantId}/menu-items/${itemId}`, formData),
+
+    deleteMenuItem: (restaurantId, itemId) =>
+        api.delete(`/api/vendor/restaurants/${restaurantId}/menu-items/${itemId}`),
 
     
     /*

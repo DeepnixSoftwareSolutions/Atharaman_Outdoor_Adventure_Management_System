@@ -1,9 +1,10 @@
 import {
     ArrowRight,
-    BedDouble,
+    UtensilsCrossed,
     MapPin,
     Star,
-    Accessibility
+    Accessibility,
+    Leaf
 } from 'lucide-react';
 
 import {
@@ -18,23 +19,23 @@ import {
 
 
 const fallback =
-    'https://images.pexels.com/photos/1838554/pexels-photo-1838554.jpeg?auto=compress&cs=tinysrgb&w=800';
+    'https://images.pexels.com/photos/262978/pexels-photo-262978.jpeg?auto=compress&cs=tinysrgb&w=800';
 
 
-export default function HotelCard({
-    hotel,
+export default function RestaurantCard({
+    restaurant,
     onClick
 }) {
 
     const rating =
         ratingValue(
-            hotel.reviews_avg_rating
+            restaurant.reviews_avg_rating
         );
 
 
     const image =
         getMainImage(
-            hotel,
+            restaurant,
             fallback
         );
 
@@ -59,7 +60,7 @@ export default function HotelCard({
                         duration: 0.8
                     }}
                     src={image}
-                    alt={hotel.hotel_name}
+                    alt={restaurant.restaurant_name}
                     className="h-full w-full object-cover"
                     onError={
                         event => {
@@ -79,7 +80,7 @@ export default function HotelCard({
 
                         {
                             prettyValue(
-                                hotel.budget_tier
+                                restaurant.budget_tier
                             )
                         }
 
@@ -117,7 +118,7 @@ export default function HotelCard({
                             className="mr-1.5 text-emerald-400"
                         />
 
-                        {hotel.address}
+                        {restaurant.address}
 
                     </div>
 
@@ -132,44 +133,57 @@ export default function HotelCard({
 
                     <div className="flex items-center text-[10px] font-black uppercase tracking-widest text-emerald-600">
 
-                        <BedDouble
+                        <UtensilsCrossed
                             size={13}
                             className="mr-1.5"
                         />
 
                         {
                             prettyValue(
-                                hotel.pricing_model
+                                restaurant.restaurant_type
                             )
                         }
 
                     </div>
 
 
-                    {
-                        hotel.is_wheelchair_accessible
-                        && (
+                    <div className="flex items-center gap-2">
+                        {
+                            restaurant.is_vegetarian_friendly
+                            && (
+                                <Leaf
+                                    size={16}
+                                    className="text-emerald-500"
+                                    title="Vegetarian Friendly"
+                                />
+                            )
+                        }
+                        {
+                            restaurant.is_wheelchair_accessible
+                            && (
 
-                            <Accessibility
-                                size={17}
-                                className="text-blue-500"
-                            />
-                        )
-                    }
+                                <Accessibility
+                                    size={17}
+                                    className="text-blue-500"
+                                    title="Wheelchair Accessible"
+                                />
+                            )
+                        }
+                    </div>
 
                 </div>
 
 
                 <h3 className="mb-3 text-2xl font-bold text-gray-900 transition-colors group-hover:text-emerald-600">
 
-                    {hotel.hotel_name}
+                    {restaurant.restaurant_name}
 
                 </h3>
 
 
                 <p className="mb-6 line-clamp-2 flex-1 text-sm leading-relaxed text-gray-500">
 
-                    {hotel.description}
+                    {restaurant.description}
 
                 </p>
 
@@ -179,19 +193,19 @@ export default function HotelCard({
                     <div>
 
                         <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-                            Starting From
+                            Avg. Per Person
                         </p>
 
                         <p className="font-black text-gray-900">
 
                             {
-                                hotel.base_price !== null
+                                restaurant.avg_price_per_person !== null
                                 &&
-                                hotel.base_price !== undefined
+                                restaurant.avg_price_per_person !== undefined
                                 &&
-                                hotel.base_price !== ''
+                                restaurant.avg_price_per_person !== ''
                                     ? `LKR ${Number(
-                                        hotel.base_price
+                                        restaurant.avg_price_per_person
                                     ).toLocaleString()}`
                                     : 'Contact for pricing'
                             }
@@ -203,7 +217,7 @@ export default function HotelCard({
 
                     <div className="flex items-center text-sm font-bold text-emerald-600">
 
-                        View Stay
+                        View Place
 
                         <ArrowRight
                             size={16}
