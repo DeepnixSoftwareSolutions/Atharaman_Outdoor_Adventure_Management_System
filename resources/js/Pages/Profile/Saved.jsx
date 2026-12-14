@@ -8,7 +8,8 @@ import { prettyValue, resolveImageUrl } from '@/Components/Public/Catalog/imageH
 const typeMeta = {
     location: { label: 'Location', href: id => `/locations/${id}`, accent: 'text-orange-600 bg-orange-50' },
     guide: { label: 'Guide', href: id => `/guides/${id}`, accent: 'text-blue-600 bg-blue-50' },
-    hotel: { label: 'Hotel', href: id => `/hotels/${id}`, accent: 'text-emerald-600 bg-emerald-50' },
+    accommodation: { label: 'Accommodation', href: id => `/accommodations/${id}`, accent: 'text-emerald-600 bg-emerald-50' },
+    restaurant: { label: 'Restaurant & Cafe', href: id => `/restaurants/${id}`, accent: 'text-amber-600 bg-amber-50' },
     shop_item: { label: 'Equipment', href: id => `/shop-items/${id}`, accent: 'text-orange-600 bg-orange-50' },
     vehicle: { label: 'Vehicle', href: id => `/vehicles/${id}`, accent: 'text-cyan-600 bg-cyan-50' },
 };
@@ -16,7 +17,8 @@ const typeMeta = {
 const fallbacks = {
     location: 'https://images.pexels.com/photos/1591373/pexels-photo-1591373.jpeg?auto=compress&cs=tinysrgb&w=900',
     guide: 'https://images.pexels.com/photos/3760259/pexels-photo-3760259.jpeg?auto=compress&cs=tinysrgb&w=900',
-    hotel: 'https://images.pexels.com/photos/1838554/pexels-photo-1838554.jpeg?auto=compress&cs=tinysrgb&w=900',
+    accommodation: 'https://images.pexels.com/photos/1838554/pexels-photo-1838554.jpeg?auto=compress&cs=tinysrgb&w=900',
+    restaurant: 'https://images.pexels.com/photos/262978/pexels-photo-262978.jpeg?auto=compress&cs=tinysrgb&w=900',
     shop_item: 'https://images.pexels.com/photos/1687845/pexels-photo-1687845.jpeg?auto=compress&cs=tinysrgb&w=900',
     vehicle: 'https://images.pexels.com/photos/1119487/pexels-photo-1119487.jpeg?auto=compress&cs=tinysrgb&w=900',
 };
@@ -78,7 +80,7 @@ export default function Saved() {
                         <div className="rounded-[2.5rem] border border-dashed border-slate-200 bg-white px-6 py-20 text-center">
                             <Heart size={42} className="mx-auto text-slate-300" />
                             <h2 className="mt-5 text-2xl font-black text-slate-900">Nothing saved yet</h2>
-                            <p className="mx-auto mt-2 max-w-xl text-slate-500">Use the bookmark action on Locations, Guides, Hotels, Equipment or Vehicles and they will appear here.</p>
+                            <p className="mx-auto mt-2 max-w-xl text-slate-500">Use the bookmark action on Locations, Guides, Accommodations, Restaurants &amp; Cafes, Equipment or Vehicles and they will appear here.</p>
                             <button onClick={() => router.visit('/locations')} className="mt-7 rounded-xl bg-orange-500 px-5 py-3 text-sm font-black text-white hover:bg-orange-600">Explore Locations</button>
                         </div>
                     ) : (
@@ -102,7 +104,7 @@ function SavedCard({ item, removing, onRemove }) {
     const meta = typeMeta[item.entity_type];
     const primary = entity.images?.find(image => image.is_primary) ?? entity.images?.[0] ?? null;
     const image = primary ? resolveImageUrl(primary, fallbacks[item.entity_type]) : fallbacks[item.entity_type];
-    const title = entity.name ?? entity.hotel_name ?? entity.vehicle_make_model ?? entity.item_name ?? entity.business_profile?.display_name ?? 'Saved listing';
+    const title = entity.name ?? entity.accommodation_name ?? entity.restaurant_name ?? entity.vehicle_make_model ?? entity.item_name ?? entity.business_profile?.display_name ?? 'Saved listing';
     const subtitle = entity.location_label ?? entity.district ?? entity.address ?? entity.shop?.shop_name ?? entity.specialty ?? null;
     const rating = Number(entity.reviews_avg_rating ?? 0);
     const key = `${item.entity_type}-${entity.id}`;

@@ -8,6 +8,7 @@ import {
     FileText,
     GitPullRequest,
     Hotel,
+    UtensilsCrossed,
     MapPin,
     PackageOpen,
     ShieldCheck,
@@ -189,14 +190,25 @@ export default function Dashboard() {
                     />
 
                     <StatCard
-                        label="Hotel Owners"
+                        label="Accommodation Owners"
                         value={
                             value(
                                 'business_profiles',
-                                'hotel_owners',
+                                'accommodation_owners',
                             )
                         }
                         icon={Hotel}
+                    />
+
+                    <StatCard
+                        label="Restaurant Owners"
+                        value={
+                            value(
+                                'business_profiles',
+                                'restaurant_owners',
+                            )
+                        }
+                        icon={UtensilsCrossed}
                     />
 
                     <StatCard
@@ -257,14 +269,25 @@ export default function Dashboard() {
                     />
 
                     <StatCard
-                        label="Hotels"
+                        label="Accommodations"
                         value={
                             value(
                                 'listings',
-                                'hotels',
+                                'accommodations',
                             )
                         }
                         icon={Hotel}
+                    />
+
+                    <StatCard
+                        label="Restaurants & Cafes"
+                        value={
+                            value(
+                                'listings',
+                                'restaurants',
+                            )
+                        }
+                        icon={UtensilsCrossed}
                     />
 
                     <StatCard

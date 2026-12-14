@@ -84,8 +84,11 @@ class VerifySpatialCandidates extends Command
 
 
         $groups = [
-            'Hotels' =>
-                $candidates['hotels'],
+            'Accommodations' =>
+                $candidates['accommodations'],
+
+            'Restaurants' =>
+                $candidates['restaurants'],
 
             'Guides' =>
                 $candidates['guides'],

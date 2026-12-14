@@ -44,7 +44,8 @@ export default function Navbar() {
         { name: 'Home', href: '/', icon: Home },
         { name: 'Locations', href: '/locations' },
         { name: 'Guides', href: '/guides' },
-        { name: 'Hotels', href: '/hotels' },
+        { name: 'Accommodations', href: '/accommodations' },
+        { name: 'Restaurants & Cafes', href: '/restaurants' },
         { name: 'Equipment', href: '/shop-items' },
         { name: 'Vehicles', href: '/vehicles' },
     ];

@@ -266,7 +266,7 @@ export default function UpdateProfileInformation({
 
                         <p className="mt-1 text-xs leading-5 text-slate-500">
                             These details are required before applying for a Guide,
-                            Hotel Owner, Shop Owner or Vehicle Owner role.
+                            Accommodation Owner, Restaurant Owner, Shop Owner or Vehicle Owner role.
                         </p>
 
                     </div>

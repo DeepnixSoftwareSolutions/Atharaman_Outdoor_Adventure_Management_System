@@ -13,11 +13,19 @@ const banners = [
     },
     {
         title: 'Stay Close to the Experience',
-        eyebrow: 'Hotels',
+        eyebrow: 'Accommodations',
         description: 'Discover accommodation around the places you want to explore, from practical stays to memorable escapes.',
-        href: '/hotels',
+        href: '/accommodations',
         image: 'https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=1800',
         align: 'right',
+    },
+    {
+        title: 'Taste the Local Flavours',
+        eyebrow: 'Restaurants & Cafes',
+        description: 'Find authentic Sri Lankan eateries, scenic hill-country cafes, and street food gems along every route.',
+        href: '/restaurants',
+        image: 'https://images.pexels.com/photos/262978/pexels-photo-262978.jpeg?auto=compress&cs=tinysrgb&w=1800',
+        align: 'left',
     },
     {
         title: 'Journey With Local Experts',

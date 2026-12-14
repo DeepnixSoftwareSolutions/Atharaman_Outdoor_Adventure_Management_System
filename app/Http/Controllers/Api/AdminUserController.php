@@ -168,7 +168,9 @@ class AdminUserController extends Controller
 
                             'guide.images',
 
-                            'hotels.images',
+                            'accommodations.images',
+
+                            'restaurants.images',
 
                             'shops' =>
                                 fn ($shopQuery) =>
@@ -460,7 +462,7 @@ class AdminUserController extends Controller
                 'role' => [
                     'required',
                     'string',
-                    'in:guide,hotel_owner,shop_owner,vehicle_owner',
+                    'in:guide,accommodation_owner,restaurant_owner,shop_owner,vehicle_owner',
                 ],
 
                 // ------------------------------------------------------------

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('images', function (Blueprint $table) {
             $table->id();
-            $table->morphs('imageable'); // Matches Location, Guide, Hotel, Vehicle, Shop
+            $table->morphs('imageable'); // Matches Location, Guide, Accommodation, Vehicle, Shop
             $table->string('image_url');
             $table->boolean('is_primary')->default(false); // Thumbnail vs Gallery
             $table->timestamps();

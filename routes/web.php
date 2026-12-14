@@ -46,21 +46,37 @@ Route::get(
     )
 )->name('guides.show');
 
-// Hotels
+// Accommodations
 Route::get(
-    '/hotels',
-    fn () => Inertia::render('Public/Hotels')
-)->name('hotels');
+    '/accommodations',
+    fn () => Inertia::render('Public/Accommodations')
+)->name('accommodations');
 
 Route::get(
-    '/hotels/{id}',
+    '/accommodations/{id}',
     fn ($id) => Inertia::render(
-        'Public/HotelDetails',
+        'Public/AccommodationDetails',
         [
-            'hotelId' => (int) $id
+            'accommodationId' => (int) $id
         ]
     )
-)->name('hotels.show');
+)->name('accommodations.show');
+
+// Restaurants & Cafes
+Route::get(
+    '/restaurants',
+    fn () => Inertia::render('Public/Restaurants')
+)->name('restaurants');
+
+Route::get(
+    '/restaurants/{id}',
+    fn ($id) => Inertia::render(
+        'Public/RestaurantDetails',
+        [
+            'restaurantId' => (int) $id
+        ]
+    )
+)->name('restaurants.show');
 
 // Vehicles
 Route::get(
@@ -167,26 +183,50 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 
     Route::get(
-        '/provider/hotels',
+        '/provider/accommodations',
         function () {
 
             abort_unless(
                 request()
                     ->user()
                     ->hasRole(
-                        'hotel_owner'
+                        'accommodation_owner'
                     ),
                 403,
-                'You do not have the Hotel Owner role.'
+                'You do not have the Accommodation Owner role.'
             );
 
 
             return Inertia::render(
-                'Provider/HotelDashboard'
+                'Provider/AccommodationDashboard'
             );
         }
     )->name(
-        'provider.hotels'
+        'provider.accommodations'
+    );
+
+
+    Route::get(
+        '/provider/restaurants',
+        function () {
+
+            abort_unless(
+                request()
+                    ->user()
+                    ->hasRole(
+                        'restaurant_owner'
+                    ),
+                403,
+                'You do not have the Restaurant Owner role.'
+            );
+
+
+            return Inertia::render(
+                'Provider/RestaurantDashboard'
+            );
+        }
+    )->name(
+        'provider.restaurants'
     );
 
 
@@ -256,12 +296,20 @@ Route::middleware(['auth', 'verified', 'admin'])
         )->name('locations');
 
         Route::get(
-            '/hotels',
+            '/accommodations',
             fn () => Inertia::render(
                 'Admin/ManageEntities',
-                ['entityType' => 'hotels']
+                ['entityType' => 'accommodations']
             )
-        )->name('hotels');
+        )->name('accommodations');
+
+        Route::get(
+            '/restaurants',
+            fn () => Inertia::render(
+                'Admin/ManageEntities',
+                ['entityType' => 'restaurants']
+            )
+        )->name('restaurants');
 
         Route::get(
             '/guides',
@@ -313,14 +361,24 @@ Route::middleware(['auth', 'verified', 'admin'])
         )->name('providers.guides');
 
         Route::get(
-            '/providers/hotel-owners',
+            '/providers/accommodation-owners',
             fn () => Inertia::render(
                 'Admin/ProviderDirectory',
                 [
-                    'providerType' => 'hotel_owners',
+                    'providerType' => 'accommodation_owners',
                 ]
             )
-        )->name('providers.hotel-owners');
+        )->name('providers.accommodation-owners');
+
+        Route::get(
+            '/providers/restaurant-owners',
+            fn () => Inertia::render(
+                'Admin/ProviderDirectory',
+                [
+                    'providerType' => 'restaurant_owners',
+                ]
+            )
+        )->name('providers.restaurant-owners');
 
         Route::get(
             '/providers/shop-owners',

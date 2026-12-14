@@ -133,11 +133,22 @@ export const adminApi = {
         ),
 
 
-    hotelOwners: (
+    accommodationOwners: (
         params = {},
     ) =>
         api.get(
-            '/api/admin/providers/hotel-owners',
+            '/api/admin/providers/accommodation-owners',
+            {
+                params,
+            },
+        ),
+
+
+    restaurantOwners: (
+        params = {},
+    ) =>
+        api.get(
+            '/api/admin/providers/restaurant-owners',
             {
                 params,
             },
@@ -281,51 +292,99 @@ export const adminApi = {
         ),
 
 
-    // Hotels
-    hotels: (
+    // Accommodations
+    accommodations: (
         params = {},
     ) =>
         api.get(
-            '/api/admin/hotels',
+            '/api/admin/accommodations',
             {
                 params,
             },
         ),
 
 
-    hotel: (
+    accommodation: (
         id,
     ) =>
         api.get(
-            `/api/admin/hotels/${id}`,
+            `/api/admin/accommodations/${id}`,
         ),
 
 
-    createHotel: (
+    createAccommodation: (
         formData,
     ) =>
         postMultipart(
-            '/api/admin/hotels',
+            '/api/admin/accommodations',
             formData,
         ),
 
 
-    updateHotel: (
+    updateAccommodation: (
         id,
         formData,
     ) =>
         postMultipart(
-            `/api/admin/hotels/${id}`,
+            `/api/admin/accommodations/${id}`,
             formData,
             'put',
         ),
 
 
-    deleteHotel: (
+    deleteAccommodation: (
         id,
     ) =>
         api.delete(
-            `/api/admin/hotels/${id}`,
+            `/api/admin/accommodations/${id}`,
+        ),
+
+
+    // Restaurants & Cafes
+    restaurants: (
+        params = {},
+    ) =>
+        api.get(
+            '/api/admin/restaurants',
+            {
+                params,
+            },
+        ),
+
+
+    restaurant: (
+        id,
+    ) =>
+        api.get(
+            `/api/admin/restaurants/${id}`,
+        ),
+
+
+    createRestaurant: (
+        formData,
+    ) =>
+        postMultipart(
+            '/api/admin/restaurants',
+            formData,
+        ),
+
+
+    updateRestaurant: (
+        id,
+        formData,
+    ) =>
+        postMultipart(
+            `/api/admin/restaurants/${id}`,
+            formData,
+            'put',
+        ),
+
+
+    deleteRestaurant: (
+        id,
+    ) =>
+        api.delete(
+            `/api/admin/restaurants/${id}`,
         ),
 
 

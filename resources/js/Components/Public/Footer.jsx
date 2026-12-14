@@ -5,7 +5,8 @@ const links = [
     ['Home', '/'],
     ['Locations', '/locations'],
     ['Guides', '/guides'],
-    ['Hotels', '/hotels'],
+    ['Accommodations', '/accommodations'],
+    ['Restaurants & Cafes', '/restaurants'],
     ['Equipment', '/shop-items'],
     ['Vehicles', '/vehicles'],
 ];

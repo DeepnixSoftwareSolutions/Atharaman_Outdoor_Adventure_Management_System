@@ -44,8 +44,8 @@ const fallbackHero =
     'https://images.pexels.com/photos/1838554/pexels-photo-1838554.jpeg?auto=compress&cs=tinysrgb&w=1600';
 
 
-export default function HotelDetails({
-    hotelId
+export default function AccommodationDetails({
+    accommodationId
 }) {
 
     const {
@@ -61,8 +61,8 @@ export default function HotelDetails({
 
 
     const [
-        hotel,
-        setHotel
+        accommodation,
+        setAccommodation
     ] =
         useState(null);
 
@@ -104,11 +104,11 @@ export default function HotelDetails({
 
     /*
     |--------------------------------------------------------------------------
-    | LOAD HOTEL
+    | LOAD ACCOMMODATION
     |--------------------------------------------------------------------------
     */
 
-    const loadHotel =
+    const loadAccommodation =
         async (
             showPageLoader = false
         ) => {
@@ -134,18 +134,18 @@ export default function HotelDetails({
                     data
                 } =
                     await axios.get(
-                        `/api/catalog/hotels/${hotelId}`
+                        `/api/catalog/accommodations/${accommodationId}`
                     );
 
 
-                setHotel(
+                setAccommodation(
                     data
                 );
 
             } catch (requestError) {
 
                 console.error(
-                    'Failed to load hotel:',
+                    'Failed to load accommodation:',
                     requestError
                 );
 
@@ -153,7 +153,7 @@ export default function HotelDetails({
                 setError(
                     requestError.response?.data?.message
                     ??
-                    'Unable to load this hotel.'
+                    'Unable to load this accommodation.'
                 );
 
             } finally {
@@ -190,7 +190,7 @@ export default function HotelDetails({
                     data
                 } =
                     await axios.get(
-                        `/api/catalog/hotels/${hotelId}/nearby-locations`
+                        `/api/catalog/accommodations/${accommodationId}/nearby-locations`
                     );
 
 
@@ -203,7 +203,7 @@ export default function HotelDetails({
             } catch (requestError) {
 
                 console.error(
-                    'Failed to load nearby hotel locations:',
+                    'Failed to load nearby accommodation locations:',
                     requestError
                 );
 
@@ -224,7 +224,7 @@ export default function HotelDetails({
     useEffect(
         () => {
 
-            loadHotel(
+            loadAccommodation(
                 true
             );
 
@@ -233,7 +233,7 @@ export default function HotelDetails({
 
         },
         [
-            hotelId
+            accommodationId
         ]
     );
 
@@ -249,7 +249,7 @@ export default function HotelDetails({
             () => {
 
                 if (
-                    !hotel?.images?.length
+                    !accommodation?.images?.length
                 ) {
 
                     return [
@@ -258,7 +258,7 @@ export default function HotelDetails({
                 }
 
 
-                return hotel.images
+                return accommodation.images
                     .map(
                         image =>
                             resolveImageUrl(
@@ -272,7 +272,7 @@ export default function HotelDetails({
 
             },
             [
-                hotel
+                accommodation
             ]
         );
 
@@ -321,7 +321,7 @@ export default function HotelDetails({
     if (
         error
         ||
-        !hotel
+        !accommodation
     ) {
 
         return (
@@ -329,7 +329,7 @@ export default function HotelDetails({
             <PublicLayout>
 
                 <Head
-                    title="Hotel"
+                    title="Accommodation"
                 />
 
 
@@ -338,7 +338,7 @@ export default function HotelDetails({
                     <div className="max-w-xl text-center">
 
                         <h1 className="text-3xl font-black text-slate-900">
-                            Hotel unavailable
+                            Accommodation unavailable
                         </h1>
 
 
@@ -347,7 +347,7 @@ export default function HotelDetails({
                             {
                                 error
                                 ??
-                                'This hotel could not be found.'
+                                'This accommodation could not be found.'
                             }
 
                         </p>
@@ -358,12 +358,12 @@ export default function HotelDetails({
                             onClick={
                                 () =>
                                     router.visit(
-                                        '/hotels'
+                                        '/accommodations'
                                     )
                             }
                             className="mt-6 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-black text-white transition hover:bg-emerald-700"
                         >
-                            Back to Hotels
+                            Back to Accommodations
                         </button>
 
                     </div>
@@ -382,14 +382,14 @@ export default function HotelDetails({
     */
 
     const profile =
-        hotel.business_profile
+        accommodation.business_profile
         ??
         null;
 
 
     const rating =
         Number(
-            hotel.reviews_avg_rating
+            accommodation.reviews_avg_rating
             ??
             0
         );
@@ -397,16 +397,16 @@ export default function HotelDetails({
 
     const reviewCount =
         Number(
-            hotel.reviews_count
+            accommodation.reviews_count
             ??
-            hotel.reviews?.length
+            accommodation.reviews?.length
             ??
             0
         );
 
 
     const pricingUnit =
-        hotel.pricing_model ===
+        accommodation.pricing_model ===
         'per_person'
             ? 'per person'
             : 'per room';
@@ -418,7 +418,7 @@ export default function HotelDetails({
 
             <Head
                 title={
-                    hotel.hotel_name
+                    accommodation.accommodation_name
                 }
             />
 
@@ -434,8 +434,8 @@ export default function HotelDetails({
                     images={images}
                     currentImage={currentImage}
                     setCurrentImage={setCurrentImage}
-                    alt={hotel.hotel_name}
-                    backHref="/hotels"
+                    alt={accommodation.accommodation_name}
+                    backHref="/accommodations"
                 >
 
                     <motion.div
@@ -452,12 +452,12 @@ export default function HotelDetails({
                         <div className="mb-5 flex flex-wrap items-center gap-3">
 
                             <span className="rounded-full bg-emerald-500 px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-white">
-                                {prettyValue(hotel.budget_tier)}
+                                {prettyValue(accommodation.budget_tier)}
                             </span>
 
 
                             <span className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-xs font-bold text-white backdrop-blur-md">
-                                {prettyValue(hotel.pricing_model)}
+                                {prettyValue(accommodation.pricing_model)}
                             </span>
 
 
@@ -484,7 +484,7 @@ export default function HotelDetails({
 
 
                         <h1 className="max-w-5xl text-5xl font-black tracking-tight text-white drop-shadow-xl md:text-7xl">
-                            {hotel.hotel_name}
+                            {accommodation.accommodation_name}
                         </h1>
 
 
@@ -496,7 +496,7 @@ export default function HotelDetails({
                             />
 
                             <span>
-                                {hotel.address}
+                                {accommodation.address}
                             </span>
 
                         </div>
@@ -555,7 +555,7 @@ export default function HotelDetails({
                                 <p className="text-lg leading-9 text-slate-600">
 
                                     {
-                                        hotel.description
+                                        accommodation.description
                                         ??
                                         'Accommodation details are not currently available.'
                                     }
@@ -563,7 +563,7 @@ export default function HotelDetails({
                                 </p>
 
 
-                                {/* HOTEL DETAILS */}
+                                {/* ACCOMMODATION DETAILS */}
 
                                 <div className="mt-9 grid gap-4 sm:grid-cols-2">
 
@@ -573,13 +573,13 @@ export default function HotelDetails({
                                         }
                                         label="Starting Price"
                                         value={
-                                            hotel.base_price !== null
+                                            accommodation.base_price !== null
                                             &&
-                                            hotel.base_price !== undefined
+                                            accommodation.base_price !== undefined
                                             &&
-                                            hotel.base_price !== ''
+                                            accommodation.base_price !== ''
                                                 ? `LKR ${Number(
-                                                    hotel.base_price
+                                                    accommodation.base_price
                                                 ).toLocaleString()} ${pricingUnit}`
                                                 : 'Contact for pricing'
                                         }
@@ -593,7 +593,7 @@ export default function HotelDetails({
                                         label="Pricing Model"
                                         value={
                                             prettyValue(
-                                                hotel.pricing_model
+                                                accommodation.pricing_model
                                             )
                                         }
                                     />
@@ -605,8 +605,8 @@ export default function HotelDetails({
                                         }
                                         label="Maximum Capacity"
                                         value={
-                                            hotel.max_total_capacity
-                                                ? `${hotel.max_total_capacity} guests`
+                                            accommodation.max_total_capacity
+                                                ? `${accommodation.max_total_capacity} guests`
                                                 : 'Not specified'
                                         }
                                     />
@@ -618,7 +618,7 @@ export default function HotelDetails({
                                         }
                                         label="Accessibility"
                                         value={
-                                            hotel.is_wheelchair_accessible
+                                            accommodation.is_wheelchair_accessible
                                                 ? 'Wheelchair Accessible'
                                                 : 'Not marked accessible'
                                         }
@@ -647,7 +647,7 @@ export default function HotelDetails({
 
                                     <p className="mt-2 text-sm leading-6 text-slate-500">
                                         {
-                                            hotel.address
+                                            accommodation.address
                                         }
                                     </p>
 
@@ -656,13 +656,13 @@ export default function HotelDetails({
 
                                 <LocationMap
                                     latitude={
-                                        hotel.latitude
+                                        accommodation.latitude
                                     }
                                     longitude={
-                                        hotel.longitude
+                                        accommodation.longitude
                                     }
                                     name={
-                                        hotel.hotel_name
+                                        accommodation.accommodation_name
                                     }
                                 />
 
@@ -681,13 +681,13 @@ export default function HotelDetails({
                                 {/* CONTACT + BOOKMARK */}
 
                                 <ListingInteractionPanel
-                                    entityType="hotel"
+                                    entityType="accommodation"
                                     entityId={
-                                        hotel.id
+                                        accommodation.id
                                     }
-                                    title="Contact Hotel"
+                                    title="Contact Accommodation"
                                     contactOptions={
-                                        hotel.contact_options
+                                        accommodation.contact_options
                                         ??
                                         {}
                                     }
@@ -749,11 +749,11 @@ export default function HotelDetails({
 
 
                                     {
-                                        hotel.base_price !== null
+                                        accommodation.base_price !== null
                                         &&
-                                        hotel.base_price !== undefined
+                                        accommodation.base_price !== undefined
                                         &&
-                                        hotel.base_price !== ''
+                                        accommodation.base_price !== ''
                                             ? (
 
                                                 <>
@@ -762,7 +762,7 @@ export default function HotelDetails({
 
                                                         LKR {
                                                             Number(
-                                                                hotel.base_price
+                                                                accommodation.base_price
                                                             ).toLocaleString()
                                                         }
 
@@ -859,7 +859,7 @@ export default function HotelDetails({
                                                             image
                                                         }
                                                         alt={
-                                                            `${hotel.hotel_name} ${index + 1}`
+                                                            `${accommodation.accommodation_name} ${index + 1}`
                                                         }
                                                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                                     />
@@ -894,7 +894,7 @@ export default function HotelDetails({
 
 
                             <h2 className="mt-2 text-4xl font-black tracking-tight text-slate-900">
-                                Explore Around {hotel.hotel_name}
+                                Explore Around {accommodation.accommodation_name}
                             </h2>
 
 
@@ -962,7 +962,7 @@ export default function HotelDetails({
 
 
                                             <p className="mt-2 text-sm text-slate-400">
-                                                There are no registered destinations closely around this hotel.
+                                                There are no registered destinations closely around this accommodation.
                                             </p>
 
                                         </div>
@@ -977,22 +977,22 @@ export default function HotelDetails({
                     ======================================================== */}
 
                     <ReviewSection
-                        entityType="hotel"
+                        entityType="accommodation"
                         entityId={
-                            hotel.id
+                            accommodation.id
                         }
                         reviews={
-                            hotel.reviews
+                            accommodation.reviews
                             ??
                             []
                         }
                         averageRating={
-                            hotel.reviews_avg_rating
+                            accommodation.reviews_avg_rating
                             ??
                             0
                         }
                         reviewCount={
-                            hotel.reviews_count
+                            accommodation.reviews_count
                             ??
                             0
                         }
@@ -1001,7 +1001,7 @@ export default function HotelDetails({
                         }
                         onSaved={
                             () =>
-                                loadHotel(
+                                loadAccommodation(
                                     false
                                 )
                         }

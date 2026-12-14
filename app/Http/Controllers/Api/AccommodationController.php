@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 
-use App\Models\Hotel;
+use App\Models\Accommodation;
 
 use App\Services\ProviderListingService;
 
@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 
-class HotelController extends Controller
+class AccommodationController extends Controller
 {
     public function __construct(
         protected ProviderListingService $listingService
@@ -32,7 +32,7 @@ class HotelController extends Controller
 
         return [
 
-            'hotel_name' => [
+            'accommodation_name' => [
                 $required,
                 'string',
                 'max:255',
@@ -135,7 +135,7 @@ class HotelController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function myHotels(
+    public function myAccommodations(
         Request $request
     ): JsonResponse {
 
@@ -144,13 +144,13 @@ class HotelController extends Controller
                 ->listingService
                 ->profileForUser(
                     $request->user(),
-                    'hotel_owner'
+                    'accommodation_owner'
                 );
 
 
-        $hotels =
-            Hotel::query()
-                ->select('hotels.*')
+        $accommodations =
+            Accommodation::query()
+                ->select('accommodations.*')
                 ->selectRaw(
                     '
                     ST_X(coordinates::geometry) AS longitude,
@@ -177,7 +177,7 @@ class HotelController extends Controller
 
 
         return response()->json(
-            $hotels
+            $accommodations
         );
     }
 
@@ -191,7 +191,7 @@ class HotelController extends Controller
                 ->listingService
                 ->profileForUser(
                     $request->user(),
-                    'hotel_owner'
+                    'accommodation_owner'
                 );
 
 
@@ -203,11 +203,11 @@ class HotelController extends Controller
             );
 
 
-        $hotel =
-            new Hotel();
+        $accommodation =
+            new Accommodation();
 
 
-        $hotel->fill(
+        $accommodation->fill(
             collect($validated)
                 ->except([
                     'latitude',
@@ -218,14 +218,14 @@ class HotelController extends Controller
         );
 
 
-        $hotel->business_profile_id =
+        $accommodation->business_profile_id =
             $profile->id;
 
 
         $this
             ->listingService
             ->setCoordinates(
-                $hotel,
+                $accommodation,
                 $validated[
                     'latitude'
                 ],
@@ -235,13 +235,13 @@ class HotelController extends Controller
             );
 
 
-        $hotel->save();
+        $accommodation->save();
 
 
         $this
             ->listingService
             ->storeImages(
-                $hotel,
+                $accommodation,
                 $request
                     ->file(
                         'images'
@@ -252,10 +252,10 @@ class HotelController extends Controller
         return response()->json(
             [
                 'message' =>
-                    'Hotel created successfully.',
+                    'Accommodation created successfully.',
 
-                'hotel' =>
-                    $hotel
+                'accommodation' =>
+                    $accommodation
                         ->load([
                             'images',
                             'businessProfile.role:id,name,display_name',
@@ -271,8 +271,8 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::findOrFail(
+        $accommodation =
+            Accommodation::findOrFail(
                 $id
             );
 
@@ -281,7 +281,7 @@ class HotelController extends Controller
             ->listingService
             ->authorizeListingOwner(
                 $request->user(),
-                $hotel
+                $accommodation
             );
 
 
@@ -293,7 +293,7 @@ class HotelController extends Controller
             );
 
 
-        $hotel->fill(
+        $accommodation->fill(
             collect($validated)
                 ->except([
                     'latitude',
@@ -318,7 +318,7 @@ class HotelController extends Controller
             $this
                 ->listingService
                 ->setCoordinates(
-                    $hotel,
+                    $accommodation,
                     $validated[
                         'latitude'
                     ],
@@ -329,7 +329,7 @@ class HotelController extends Controller
         }
 
 
-        $hotel->save();
+        $accommodation->save();
 
 
         if (
@@ -341,7 +341,7 @@ class HotelController extends Controller
             $this
                 ->listingService
                 ->replaceImages(
-                    $hotel,
+                    $accommodation,
                     $request
                         ->file(
                             'images'
@@ -352,10 +352,10 @@ class HotelController extends Controller
 
         return response()->json([
             'message' =>
-                'Hotel updated successfully.',
+                'Accommodation updated successfully.',
 
-            'hotel' =>
-                $hotel
+            'accommodation' =>
+                $accommodation
                     ->fresh()
                     ->load([
                         'images',
@@ -370,8 +370,8 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::findOrFail(
+        $accommodation =
+            Accommodation::findOrFail(
                 $id
             );
 
@@ -380,16 +380,16 @@ class HotelController extends Controller
             ->listingService
             ->authorizeListingOwner(
                 $request->user(),
-                $hotel
+                $accommodation
             );
 
 
-        $hotel->delete();
+        $accommodation->delete();
 
 
         return response()->json([
             'message' =>
-                'Hotel deleted successfully.'
+                'Accommodation deleted successfully.'
         ]);
     }
 
@@ -405,8 +405,8 @@ class HotelController extends Controller
     ): JsonResponse {
 
         $query =
-            Hotel::query()
-                ->select('hotels.*')
+            Accommodation::query()
+                ->select('accommodations.*')
                 ->selectRaw(
                     '
                     ST_X(coordinates::geometry) AS longitude,
@@ -444,7 +444,7 @@ class HotelController extends Controller
 
                     $inner
                         ->where(
-                            'hotel_name',
+                            'accommodation_name',
                             'ilike',
                             "%{$search}%"
                         )
@@ -503,9 +503,9 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::query()
-                ->select('hotels.*')
+        $accommodation =
+            Accommodation::query()
+                ->select('accommodations.*')
                 ->selectRaw(
                     '
                     ST_X(coordinates::geometry) AS longitude,
@@ -533,7 +533,7 @@ class HotelController extends Controller
 
 
         return response()->json(
-            $hotel
+            $accommodation
         );
     }
 
@@ -564,15 +564,15 @@ class HotelController extends Controller
                     $validated[
                         'business_profile_id'
                     ],
-                    'hotel_owner'
+                    'accommodation_owner'
                 );
 
 
-        $hotel =
-            new Hotel();
+        $accommodation =
+            new Accommodation();
 
 
-        $hotel->fill(
+        $accommodation->fill(
             collect($validated)
                 ->except([
                     'business_profile_id',
@@ -584,14 +584,14 @@ class HotelController extends Controller
         );
 
 
-        $hotel->business_profile_id =
+        $accommodation->business_profile_id =
             $profile->id;
 
 
         $this
             ->listingService
             ->setCoordinates(
-                $hotel,
+                $accommodation,
                 $validated[
                     'latitude'
                 ],
@@ -601,13 +601,13 @@ class HotelController extends Controller
             );
 
 
-        $hotel->save();
+        $accommodation->save();
 
 
         $this
             ->listingService
             ->storeImages(
-                $hotel,
+                $accommodation,
                 $request
                     ->file(
                         'images'
@@ -618,10 +618,10 @@ class HotelController extends Controller
         return response()->json(
             [
                 'message' =>
-                    'Hotel created by administrator.',
+                    'Accommodation created by administrator.',
 
-                'hotel' =>
-                    $hotel
+                'accommodation' =>
+                    $accommodation
                         ->load([
                             'images',
                             'businessProfile.user:id,name,email',
@@ -637,8 +637,8 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::findOrFail(
+        $accommodation =
+            Accommodation::findOrFail(
                 $id
             );
 
@@ -651,7 +651,7 @@ class HotelController extends Controller
             );
 
 
-        $hotel->fill(
+        $accommodation->fill(
             collect($validated)
                 ->except([
                     'latitude',
@@ -676,7 +676,7 @@ class HotelController extends Controller
             $this
                 ->listingService
                 ->setCoordinates(
-                    $hotel,
+                    $accommodation,
                     $validated[
                         'latitude'
                     ],
@@ -687,7 +687,7 @@ class HotelController extends Controller
         }
 
 
-        $hotel->save();
+        $accommodation->save();
 
 
         if (
@@ -699,7 +699,7 @@ class HotelController extends Controller
             $this
                 ->listingService
                 ->replaceImages(
-                    $hotel,
+                    $accommodation,
                     $request
                         ->file(
                             'images'
@@ -710,10 +710,10 @@ class HotelController extends Controller
 
         return response()->json([
             'message' =>
-                'Hotel updated by administrator.',
+                'Accommodation updated by administrator.',
 
-            'hotel' =>
-                $hotel
+            'accommodation' =>
+                $accommodation
                     ->fresh()
                     ->load([
                         'images',
@@ -727,18 +727,18 @@ class HotelController extends Controller
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::findOrFail(
+        $accommodation =
+            Accommodation::findOrFail(
                 $id
             );
 
 
-        $hotel->delete();
+        $accommodation->delete();
 
 
         return response()->json([
             'message' =>
-                'Hotel deleted by administrator.'
+                'Accommodation deleted by administrator.'
         ]);
     }
 }

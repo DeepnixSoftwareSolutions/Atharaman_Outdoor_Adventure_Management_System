@@ -13,6 +13,7 @@ import {
     Settings,
     Store,
     UserRound,
+    UtensilsCrossed,
 } from 'lucide-react';
 
 
@@ -26,12 +27,20 @@ const ROLE_CONFIG = {
         href: '/provider/guide',
     },
 
-    hotel_owner: {
-        label: 'Hotel Owner',
+    accommodation_owner: {
+        label: 'Accommodation Owner',
         description:
             'Manage your accommodation properties listed on ATHARAMAN.',
         icon: Building2,
-        href: '/provider/hotels',
+        href: '/provider/accommodations',
+    },
+
+    restaurant_owner: {
+        label: 'Restaurant Owner',
+        description:
+            'Manage your restaurants, cafes, and eateries listed on ATHARAMAN.',
+        icon: UtensilsCrossed,
+        href: '/provider/restaurants',
     },
 
     shop_owner: {
@@ -341,7 +350,7 @@ export default function Dashboard() {
 
                         <p className="mt-1 text-sm text-slate-600">
                             ATHARAMAN allows the same account to hold Guide,
-                            Hotel Owner, Shop Owner and Vehicle Owner roles simultaneously.
+                            Accommodation Owner, Restaurant Owner, Shop Owner and Vehicle Owner roles simultaneously.
                         </p>
 
 

@@ -40,7 +40,7 @@ class Review extends Model
      * Allowed final targets:
      *
      * Location
-     * Hotel
+     * Accommodation
      * Guide
      * Vehicle
      * ShopItem

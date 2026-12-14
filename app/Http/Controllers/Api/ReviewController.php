@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Location;
 use App\Models\Guide;
-use App\Models\Hotel;
+use App\Models\Accommodation;
+use App\Models\Restaurant;
 use App\Models\ShopItem;
 use App\Models\Vehicle;
 use App\Models\Review;
@@ -50,8 +51,11 @@ class ReviewController extends Controller
                 'guide' =>
                     Guide::class,
 
-                'hotel' =>
-                    Hotel::class,
+                'accommodation' =>
+                    Accommodation::class,
+
+                'restaurant' =>
+                    Restaurant::class,
 
                 'vehicle' =>
                     Vehicle::class,
@@ -218,8 +222,11 @@ class ReviewController extends Controller
                     'guide' =>
                         \App\Models\Guide::class,
 
-                    'hotel' =>
-                        \App\Models\Hotel::class,
+                    'accommodation' =>
+                        \App\Models\Accommodation::class,
+
+                    'restaurant' =>
+                        \App\Models\Restaurant::class,
 
                     'vehicle' =>
                         \App\Models\Vehicle::class,

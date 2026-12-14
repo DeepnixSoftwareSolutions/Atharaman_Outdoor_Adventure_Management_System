@@ -8,6 +8,7 @@ import {
     FileText,
     GitPullRequest,
     Hotel,
+    UtensilsCrossed,
     LayoutDashboard,
     MapPin,
     PackageOpen,
@@ -79,9 +80,15 @@ const sections = [
             ],
 
             [
-                'Hotel Owners',
-                '/admin/providers/hotel-owners',
+                'Accommodation Owners',
+                '/admin/providers/accommodation-owners',
                 Hotel,
+            ],
+
+            [
+                'Restaurant Owners',
+                '/admin/providers/restaurant-owners',
+                UtensilsCrossed,
             ],
 
             [
@@ -112,9 +119,15 @@ const sections = [
             ],
 
             [
-                'Hotels',
-                '/admin/hotels',
+                'Accommodations',
+                '/admin/accommodations',
                 Hotel,
+            ],
+
+            [
+                'Restaurants & Cafes',
+                '/admin/restaurants',
+                UtensilsCrossed,
             ],
 
             [

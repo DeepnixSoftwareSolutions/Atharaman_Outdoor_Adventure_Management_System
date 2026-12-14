@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 
 use App\Models\BusinessProfile;
 use App\Models\Guide;
-use App\Models\Hotel;
+use App\Models\Accommodation;
+use App\Models\Restaurant;
 use App\Models\Location;
 use App\Models\Review;
 use App\Models\RoleRequest;
@@ -58,13 +59,23 @@ class AdminDashboardController extends Controller
                             )
                     )->count(),
 
-                'hotel_owners' =>
+                'accommodation_owners' =>
                     BusinessProfile::whereHas(
                         'role',
                         fn ($query) =>
                             $query->where(
                                 'name',
-                                'hotel_owner'
+                                'accommodation_owner'
+                            )
+                    )->count(),
+
+                'restaurant_owners' =>
+                    BusinessProfile::whereHas(
+                        'role',
+                        fn ($query) =>
+                            $query->where(
+                                'name',
+                                'restaurant_owner'
                             )
                     )->count(),
 
@@ -96,8 +107,11 @@ class AdminDashboardController extends Controller
                 'guides' =>
                     Guide::count(),
 
-                'hotels' =>
-                    Hotel::count(),
+                'accommodations' =>
+                    Accommodation::count(),
+
+                'restaurants' =>
+                    Restaurant::count(),
 
                 'shops' =>
                     Shop::count(),
@@ -140,13 +154,24 @@ class AdminDashboardController extends Controller
     }
 
 
-    public function hotelOwners(
+    public function accommodationOwners(
         Request $request
     ): JsonResponse {
 
         return $this->providerList(
             $request,
-            'hotel_owner'
+            'accommodation_owner'
+        );
+    }
+
+
+    public function restaurantOwners(
+        Request $request
+    ): JsonResponse {
+
+        return $this->providerList(
+            $request,
+            'restaurant_owner'
         );
     }
 
@@ -253,9 +278,14 @@ class AdminDashboardController extends Controller
                     'guide.images'
                 ),
 
-            'hotel_owner' =>
+            'accommodation_owner' =>
                 $query->withCount(
-                    'hotels'
+                    'accommodations'
+                ),
+
+            'restaurant_owner' =>
+                $query->withCount(
+                    'restaurants'
                 ),
 
             'shop_owner' =>
@@ -362,14 +392,48 @@ class AdminDashboardController extends Controller
                 break;
 
 
-            case 'hotel_owner':
+            case 'accommodation_owner':
 
                 $profile->load([
-                    'hotels' =>
+                    'accommodations' =>
                         fn ($query) =>
                             $query
                                 ->select(
-                                    'hotels.*'
+                                    'accommodations.*'
+                                )
+
+                                ->selectRaw(
+                                    '
+                                    ST_X(coordinates::geometry) AS longitude,
+                                    ST_Y(coordinates::geometry) AS latitude
+                                    '
+                                )
+
+                                ->with(
+                                    'images'
+                                )
+
+                                ->withAvg(
+                                    'reviews',
+                                    'rating'
+                                )
+
+                                ->withCount(
+                                    'reviews'
+                                ),
+                ]);
+
+                break;
+
+
+            case 'restaurant_owner':
+
+                $profile->load([
+                    'restaurants' =>
+                        fn ($query) =>
+                            $query
+                                ->select(
+                                    'restaurants.*'
                                 )
 
                                 ->selectRaw(

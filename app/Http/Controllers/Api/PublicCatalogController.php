@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 
 use App\Models\Guide;
-use App\Models\Hotel;
+use App\Models\Accommodation;
+use App\Models\Restaurant;
 use App\Models\Location;
 use App\Models\ShopItem;
 use App\Models\Vehicle;
@@ -131,11 +132,11 @@ class PublicCatalogController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | HOTELS
+    | ACCOMMODATIONS
     |--------------------------------------------------------------------------
     */
 
-    public function getHotels(
+    public function getAccommodations(
         Request $request
     ): JsonResponse {
 
@@ -187,11 +188,11 @@ class PublicCatalogController extends Controller
             null;
 
 
-        $hotels =
-            Hotel::query()
+        $accommodations =
+            Accommodation::query()
 
                 ->select(
-                    'hotels.*'
+                    'accommodations.*'
                 )
 
                 ->selectRaw(
@@ -259,7 +260,7 @@ class PublicCatalogController extends Controller
                                 $inner
 
                                     ->where(
-                                        'hotel_name',
+                                        'accommodation_name',
                                         'ilike',
                                         "%{$search}%"
                                     )
@@ -308,7 +309,7 @@ class PublicCatalogController extends Controller
                 )
 
                 ->orderBy(
-                    'hotel_name'
+                    'accommodation_name'
                 )
 
                 ->paginate(
@@ -322,11 +323,11 @@ class PublicCatalogController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $hotels
+        $accommodations
             ->getCollection()
             ->each(
-                fn (Hotel $hotel) =>
-                    $hotel->makeHidden([
+                fn (Accommodation $accommodation) =>
+                    $accommodation->makeHidden([
                         'contact_number',
                         'whatsapp_number',
                         'email',
@@ -334,20 +335,20 @@ class PublicCatalogController extends Controller
             );
 
         return response()->json(
-            $hotels
+            $accommodations
         );
     }
 
 
-    public function showHotel(
+    public function showAccommodation(
         int $id
     ): JsonResponse {
 
-        $hotel =
-            Hotel::query()
+        $accommodation =
+            Accommodation::query()
 
                 ->select(
-                    'hotels.*'
+                    'accommodations.*'
                 )
 
                 ->selectRaw(
@@ -416,23 +417,23 @@ class PublicCatalogController extends Controller
         |
         */
 
-        $hotel->setAttribute(
+        $accommodation->setAttribute(
             'contact_options',
             [
 
                 'phone' =>
                     filled(
-                        $hotel->contact_number
+                        $accommodation->contact_number
                     ),
 
                 'whatsapp' =>
                     filled(
-                        $hotel->whatsapp_number
+                        $accommodation->whatsapp_number
                     ),
 
                 'email' =>
                     filled(
-                        $hotel->email
+                        $accommodation->email
                     ),
             ]
         );
@@ -444,7 +445,7 @@ class PublicCatalogController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $hotel->makeHidden([
+        $accommodation->makeHidden([
             'contact_number',
             'whatsapp_number',
             'email',
@@ -452,22 +453,22 @@ class PublicCatalogController extends Controller
 
 
         return response()->json(
-            $hotel
+            $accommodation
         );
     }
 
 
     /*
     |--------------------------------------------------------------------------
-    | NEARBY LOCATIONS FOR HOTEL
+    | NEARBY LOCATIONS FOR ACCOMMODATION
     |--------------------------------------------------------------------------
     |
     | Returns the nearest public Locations within the system-defined
-    | 30 km radius around a Hotel.
+    | 30 km radius around an Accommodation.
     |
     */
 
-    public function getHotelNearbyLocations(
+    public function getAccommodationNearbyLocations(
         int $id
     ): JsonResponse {
 
@@ -487,16 +488,16 @@ class PublicCatalogController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | HOTEL COORDINATES
+        | ACCOMMODATION COORDINATES
         |--------------------------------------------------------------------------
         */
 
-        $hotel =
-            Hotel::query()
+        $accommodation =
+            Accommodation::query()
 
                 ->select([
                     'id',
-                    'hotel_name',
+                    'accommodation_name',
                 ])
 
                 ->selectRaw(
@@ -513,9 +514,9 @@ class PublicCatalogController extends Controller
 
 
         if (
-            $hotel->latitude === null
+            $accommodation->latitude === null
             ||
-            $hotel->longitude === null
+            $accommodation->longitude === null
         ) {
 
             return response()->json([
@@ -549,8 +550,8 @@ class PublicCatalogController extends Controller
                     )
                     ',
                     [
-                        $hotel->longitude,
-                        $hotel->latitude,
+                        $accommodation->longitude,
+                        $accommodation->latitude,
                         $radius,
                     ]
                 )
@@ -577,8 +578,529 @@ class PublicCatalogController extends Controller
                     ) AS distance_meters
                     ',
                     [
-                        $hotel->longitude,
-                        $hotel->latitude,
+                        $accommodation->longitude,
+                        $accommodation->latitude,
+                    ]
+                )
+
+                ->with([
+                    'images' =>
+                        fn ($query) =>
+                            $query
+                                ->orderByDesc(
+                                    'is_primary'
+                                )
+                                ->orderBy(
+                                    'id'
+                                )
+                                ->limit(
+                                    1
+                                ),
+                ])
+
+                ->withAvg(
+                    'reviews',
+                    'rating'
+                )
+
+                ->withCount(
+                    'reviews'
+                )
+
+                ->orderBy(
+                    'distance_meters'
+                )
+
+                ->limit(
+                    $limit
+                )
+
+                ->get();
+
+
+        return response()->json([
+            'locations' =>
+                $locations,
+        ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | RESTAURANTS
+    |--------------------------------------------------------------------------
+    */
+
+    public function getRestaurants(
+        Request $request
+    ): JsonResponse {
+
+        $validated =
+            $request->validate([
+
+                'search' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                ],
+
+                'budget_tier' => [
+                    'nullable',
+                    'in:budget,mid_range,luxury',
+                ],
+
+                'restaurant_type' => [
+                    'nullable',
+                    'in:restaurant,cafe,local_eatery,bakery,street_food',
+                ],
+
+                'per_page' => [
+                    'nullable',
+                    'integer',
+                    'min:1',
+                    'max:50',
+                ],
+            ]);
+
+
+        $perPage =
+            min(
+                (int) (
+                    $validated['per_page']
+                    ??
+                    8
+                ),
+                50
+            );
+
+
+        $search =
+            trim(
+                $validated['search']
+                ??
+                ''
+            );
+
+
+        $budgetTier =
+            $validated['budget_tier']
+            ??
+            null;
+
+
+        $restaurantType =
+            $validated['restaurant_type']
+            ??
+            null;
+
+
+        $restaurants =
+            Restaurant::query()
+
+                ->select(
+                    'restaurants.*'
+                )
+
+                ->selectRaw(
+                    '
+                    ST_X(coordinates::geometry) AS longitude,
+                    ST_Y(coordinates::geometry) AS latitude
+                    '
+                )
+
+                ->with([
+
+                    'images' =>
+                        fn ($query) =>
+                            $query
+                                ->where(
+                                    'is_primary',
+                                    true
+                                )
+                                ->orderBy(
+                                    'id'
+                                ),
+
+                    'businessProfile:id,role_id,display_name',
+                ])
+
+                ->withAvg(
+                    'reviews',
+                    'rating'
+                )
+
+                ->withCount(
+                    'reviews'
+                )
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | BUDGET FILTER
+                |--------------------------------------------------------------------------
+                */
+
+                ->when(
+                    $budgetTier,
+                    fn ($query) =>
+                        $query->where(
+                            'budget_tier',
+                            $budgetTier
+                        )
+                )
+
+                ->when(
+                    $restaurantType,
+                    fn ($query) =>
+                        $query->where(
+                            'restaurant_type',
+                            $restaurantType
+                        )
+                )
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | SEARCH
+                |--------------------------------------------------------------------------
+                */
+
+                ->when(
+                    $search,
+                    function ($query) use ($search) {
+
+                        $query->where(
+                            function ($inner) use ($search) {
+
+                                $inner
+
+                                    ->where(
+                                        'restaurant_name',
+                                        'ilike',
+                                        "%{$search}%"
+                                    )
+
+                                    ->orWhere(
+                                        'address',
+                                        'ilike',
+                                        "%{$search}%"
+                                    )
+
+                                    ->orWhere(
+                                        'description',
+                                        'ilike',
+                                        "%{$search}%"
+                                    )
+
+                                    ->orWhere(
+                                        'cuisine',
+                                        'ilike',
+                                        "%{$search}%"
+                                    )
+
+                                    ->orWhere(
+                                        'restaurant_type',
+                                        'ilike',
+                                        "%{$search}%"
+                                    )
+
+                                    ->orWhereHas(
+                                        'businessProfile',
+                                        fn ($profileQuery) =>
+                                            $profileQuery->where(
+                                                'display_name',
+                                                'ilike',
+                                                "%{$search}%"
+                                            )
+                                    );
+                            }
+                        );
+                    }
+                )
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | ORDER
+                |--------------------------------------------------------------------------
+                */
+
+                ->orderByRaw(
+                    'reviews_avg_rating DESC NULLS LAST'
+                )
+
+                ->orderBy(
+                    'restaurant_name'
+                )
+
+                ->paginate(
+                    $perPage
+                );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PUBLIC CONTACT PRIVACY
+        |--------------------------------------------------------------------------
+        */
+
+        $restaurants
+            ->getCollection()
+            ->each(
+                fn (Restaurant $restaurant) =>
+                    $restaurant->makeHidden([
+                        'contact_number',
+                        'whatsapp_number',
+                        'email',
+                    ])
+            );
+
+        return response()->json(
+            $restaurants
+        );
+    }
+
+
+    public function showRestaurant(
+        int $id
+    ): JsonResponse {
+
+        $restaurant =
+            Restaurant::query()
+
+                ->select(
+                    'restaurants.*'
+                )
+
+                ->selectRaw(
+                    '
+                    ST_X(coordinates::geometry) AS longitude,
+                    ST_Y(coordinates::geometry) AS latitude
+                    '
+                )
+
+                ->with([
+
+                    'images' =>
+                        fn ($query) =>
+                            $query
+                                ->orderByDesc(
+                                    'is_primary'
+                                )
+                                ->orderBy(
+                                    'id'
+                                ),
+
+                    'reviews' =>
+                        fn ($query) =>
+                            $query
+                                ->with(
+                                    'user:id,name'
+                                )
+                                ->latest(),
+
+                    'businessProfile' =>
+                        fn ($query) =>
+                            $query
+                                ->select([
+                                    'id',
+                                    'role_id',
+                                    'display_name',
+                                    'description',
+                                ])
+                                ->with(
+                                    'role:id,name,display_name'
+                                ),
+                ])
+
+                ->withAvg(
+                    'reviews',
+                    'rating'
+                )
+
+                ->withCount(
+                    'reviews'
+                )
+
+                ->findOrFail(
+                    $id
+                );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CONTACT AVAILABILITY
+        |--------------------------------------------------------------------------
+        |
+        | Actual contact values must not be included in the public catalog
+        | response. They are returned only through the authenticated
+        | interaction endpoint after the user explicitly requests them.
+        |
+        */
+
+        $restaurant->setAttribute(
+            'contact_options',
+            [
+
+                'phone' =>
+                    filled(
+                        $restaurant->contact_number
+                    ),
+
+                'whatsapp' =>
+                    filled(
+                        $restaurant->whatsapp_number
+                    ),
+
+                'email' =>
+                    filled(
+                        $restaurant->email
+                    ),
+            ]
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | HIDE CONTACT VALUES
+        |--------------------------------------------------------------------------
+        */
+
+        $restaurant->makeHidden([
+            'contact_number',
+            'whatsapp_number',
+            'email',
+        ]);
+
+
+        return response()->json(
+            $restaurant
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | NEARBY LOCATIONS FOR RESTAURANT
+    |--------------------------------------------------------------------------
+    |
+    | Returns the nearest public Locations within the system-defined
+    | 30 km radius around a Restaurant.
+    |
+    */
+
+    public function getRestaurantNearbyLocations(
+        int $id
+    ): JsonResponse {
+
+        /*
+        |--------------------------------------------------------------------------
+        | FIXED SYSTEM RULES
+        |--------------------------------------------------------------------------
+        */
+
+        $radius =
+            30000; // 30 km
+
+
+        $limit =
+            6;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESTAURANT COORDINATES
+        |--------------------------------------------------------------------------
+        */
+
+        $restaurant =
+            Restaurant::query()
+
+                ->select([
+                    'id',
+                    'restaurant_name',
+                ])
+
+                ->selectRaw(
+                    'ST_Y(coordinates::geometry) AS latitude'
+                )
+
+                ->selectRaw(
+                    'ST_X(coordinates::geometry) AS longitude'
+                )
+
+                ->findOrFail(
+                    $id
+                );
+
+
+        if (
+            $restaurant->latitude === null
+            ||
+            $restaurant->longitude === null
+        ) {
+
+            return response()->json([
+                'locations' => [],
+            ]);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | LOCATIONS WITHIN 30 KM
+        |--------------------------------------------------------------------------
+        */
+
+        $locations =
+            Location::query()
+
+                ->whereNotNull(
+                    'coordinates'
+                )
+
+                ->whereRaw(
+                    '
+                    ST_DWithin(
+                        coordinates,
+                        ST_SetSRID(
+                            ST_MakePoint(?, ?),
+                            4326
+                        )::geography,
+                        ?
+                    )
+                    ',
+                    [
+                        $restaurant->longitude,
+                        $restaurant->latitude,
+                        $radius,
+                    ]
+                )
+
+                ->select([
+                    'id',
+                    'name',
+                    'location_type',
+                    'province',
+                    'district',
+                    'description',
+                    'terrain_difficulty',
+                    'elevation_meters',
+                ])
+
+                ->selectRaw(
+                    '
+                    ST_Distance(
+                        coordinates,
+                        ST_SetSRID(
+                            ST_MakePoint(?, ?),
+                            4326
+                        )::geography
+                    ) AS distance_meters
+                    ',
+                    [
+                        $restaurant->longitude,
+                        $restaurant->latitude,
                     ]
                 )
 
@@ -2048,13 +2570,28 @@ class PublicCatalogController extends Controller
             $data['candidates'];
 
 
-        $hotels =
-            $candidates['hotels']
+        $accommodations =
+            $candidates['accommodations']
 
                 ->sortByDesc(
-                    fn ($hotel) =>
+                    fn ($accommodation) =>
                         (float) (
-                            $hotel->reviews_avg_rating
+                            $accommodation->reviews_avg_rating
+                            ??
+                            0
+                        )
+                )
+
+                ->values();
+
+
+        $restaurants =
+            $candidates['restaurants']
+
+                ->sortByDesc(
+                    fn ($restaurant) =>
+                        (float) (
+                            $restaurant->reviews_avg_rating
                             ??
                             0
                         )
@@ -2143,8 +2680,11 @@ class PublicCatalogController extends Controller
                 $data['location'],
 
             'bundle' => [
-                'hotels' =>
-                    $hotels,
+                'accommodations' =>
+                    $accommodations,
+
+                'restaurants' =>
+                    $restaurants,
 
                 'guides' =>
                     $guides,
