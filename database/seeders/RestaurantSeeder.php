@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\MenuItem;
 use App\Models\Restaurant;
 use Database\Seeders\Concerns\SeedsResearchProviders;
 use Illuminate\Database\Seeder;
@@ -509,7 +510,7 @@ class RestaurantSeeder extends Seeder
 
             unset($data['owner_name'], $data['owner_email'], $data['latitude'], $data['longitude']);
 
-            Restaurant::updateOrCreate(
+            $restaurant = Restaurant::updateOrCreate(
                 [
                     'business_profile_id' => $profile->id,
                     'restaurant_name' => $data['restaurant_name'],
@@ -521,6 +522,210 @@ class RestaurantSeeder extends Seeder
                     ),
                 ])
             );
+
+            foreach ($this->menuItemsFor($restaurant) as $item) {
+                MenuItem::updateOrCreate(
+                    [
+                        'restaurant_id' => $restaurant->id,
+                        'item_name' => $item['item_name'],
+                    ],
+                    array_merge($item, [
+                        'restaurant_id' => $restaurant->id,
+                        'is_available' => true,
+                    ])
+                );
+            }
         }
+    }
+
+    private function menuItemsFor(Restaurant $restaurant): array
+    {
+        return match ($restaurant->restaurant_type) {
+            'cafe' => [
+                [
+                    'item_name' => 'Ceylon Highland Iced Latte',
+                    'category' => 'beverages',
+                    'description' => 'Freshly pulled espresso over chilled milk and Sri Lankan hill-country syrup.',
+                    'price' => 950.00,
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Tropical Smoothie Bowl',
+                    'category' => 'breakfast',
+                    'description' => 'Blended mango, passion fruit, banana topped with granola and toasted coconut.',
+                    'price' => 1850.00,
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Avocado & Poached Egg Sourdough',
+                    'category' => 'breakfast',
+                    'description' => 'Toasted artisan sourdough with smashed avocado, chilli flakes, and farm eggs.',
+                    'price' => 2100.00,
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Sri Lankan Spiced Chicken Wrap',
+                    'category' => 'main_course',
+                    'description' => 'Grilled spiced chicken with mint chutney and crisp greens in flatbread.',
+                    'price' => 1950.00,
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Passion Fruit Cheesecake',
+                    'category' => 'desserts',
+                    'description' => 'Creamy house-baked cheesecake finished with fresh passion fruit glaze.',
+                    'price' => 1150.00,
+                    'is_vegetarian' => true,
+                ],
+            ],
+            'local_eatery' => [
+                [
+                    'item_name' => 'Traditional Sri Lankan Rice & Curry (Veg)',
+                    'category' => 'rice_and_curry',
+                    'description' => 'Red or white rice served with dhal, pol sambol, 4 seasonal vegetable curries, and papadam.',
+                    'price' => 850.00,
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Village Chicken Rice & Curry',
+                    'category' => 'rice_and_curry',
+                    'description' => 'Slow-cooked black-pepper chicken curry with rice and four traditional accompaniments.',
+                    'price' => 1150.00,
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Pol Roti with Lunu Miris',
+                    'category' => 'kottu_and_roti',
+                    'description' => 'Three freshly griddled coconut flatbreads served with spicy onion-chilli sambol.',
+                    'price' => 550.00,
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Chicken Kottu Roti',
+                    'category' => 'kottu_and_roti',
+                    'description' => 'Chopped godamba roti stir-fried on a hot griddle with spiced chicken, egg, and gravy.',
+                    'price' => 1250.00,
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Plain Tea / Ginger Tea',
+                    'category' => 'beverages',
+                    'description' => 'Hot freshly brewed Ceylon tea with crushed ginger.',
+                    'price' => 200.00,
+                    'is_vegetarian' => true,
+                ],
+            ],
+            'bakery' => [
+                [
+                    'item_name' => 'Fish Bun (Maalu Paan)',
+                    'category' => 'snacks_short_eats',
+                    'description' => 'Soft golden bun stuffed with spiced mackerel and potato filling.',
+                    'price' => 180.00,
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Mutton & Potato Roll',
+                    'category' => 'snacks_short_eats',
+                    'description' => 'Crispy breaded Sri Lankan savoury roll served warm.',
+                    'price' => 220.00,
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Vegetable Pastry',
+                    'category' => 'snacks_short_eats',
+                    'description' => 'Flaky puff pastry filled with curried mixed vegetables.',
+                    'price' => 170.00,
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Roast Paan & Seeni Sambol Pack',
+                    'category' => 'breakfast',
+                    'description' => 'Crusty wood-fired Sri Lankan bread paired with caramelized onion sambol.',
+                    'price' => 450.00,
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Iced Milo / Milk Tea',
+                    'category' => 'beverages',
+                    'description' => 'Classic chilled bakery drink for travellers on the go.',
+                    'price' => 350.00,
+                    'is_vegetarian' => true,
+                ],
+            ],
+            'street_food' => [
+                [
+                    'item_name' => 'Crispy Isso Wade (Prawn Fritters)',
+                    'category' => 'snacks_short_eats',
+                    'description' => 'Spiced lentil fritters topped with whole fried prawns and fresh onion salad.',
+                    'price' => 450.00,
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Cheese Chicken Kottu',
+                    'category' => 'kottu_and_roti',
+                    'description' => 'Sizzling street-style kottu loaded with melted cheese and roast chicken.',
+                    'price' => 1350.00,
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Hot Butter Cuttlefish',
+                    'category' => 'seafood',
+                    'description' => 'Crispy battered cuttlefish tossed with garlic butter, spring onion, and red chilli.',
+                    'price' => 1400.00,
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Egg & Vegetable Hopper Set (3 pcs)',
+                    'category' => 'snacks_short_eats',
+                    'description' => 'Crisp-edged bowl-shaped hoppers served with lunu miris.',
+                    'price' => 500.00,
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Rose Faluda with Ice Cream',
+                    'category' => 'beverages',
+                    'description' => 'Chilled rose milk with basil seeds, jelly, and vanilla ice cream.',
+                    'price' => 550.00,
+                    'is_vegetarian' => true,
+                ],
+            ],
+            default => [
+                [
+                    'item_name' => 'Sri Lankan Clay-Pot Fish Curry & Rice',
+                    'category' => 'rice_and_curry',
+                    'description' => 'Signature ambul thiyal or coconut fish curry with steamed rice and five sides.',
+                    'price' => round(max(1200, (float) $restaurant->avg_price_per_person * 0.75), -1),
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Grilled Garlic Butter Prawns',
+                    'category' => 'seafood',
+                    'description' => 'Fresh lagoon prawns grilled with garlic, lime, and cracked black pepper.',
+                    'price' => round(max(1800, (float) $restaurant->avg_price_per_person * 1.1), -1),
+                    'is_vegetarian' => false,
+                ],
+                [
+                    'item_name' => 'Vegetarian Rice & Curry Platter',
+                    'category' => 'rice_and_curry',
+                    'description' => 'Aromatic basmati or red rice with cashew curry, brinjal moju, and dhal.',
+                    'price' => round(max(1000, (float) $restaurant->avg_price_per_person * 0.65), -1),
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Curd & Kithul Treacle',
+                    'category' => 'desserts',
+                    'description' => 'Creamy buffalo curd drizzled with pure Sri Lankan kithul palm treacle.',
+                    'price' => 750.00,
+                    'is_vegetarian' => true,
+                ],
+                [
+                    'item_name' => 'Fresh King Coconut / Lime Juice',
+                    'category' => 'beverages',
+                    'description' => 'Chilled local refresher served fresh.',
+                    'price' => 450.00,
+                    'is_vegetarian' => true,
+                ],
+            ],
+        };
     }
 }

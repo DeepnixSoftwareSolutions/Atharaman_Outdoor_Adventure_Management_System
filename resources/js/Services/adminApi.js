@@ -387,6 +387,18 @@ export const adminApi = {
             `/api/admin/restaurants/${id}`,
         ),
 
+    restaurantMenuItems: (restaurantId) =>
+        api.get(`/api/admin/restaurants/${restaurantId}/menu-items`),
+
+    createRestaurantMenuItem: (restaurantId, formData) =>
+        postMultipart(`/api/admin/restaurants/${restaurantId}/menu-items`, formData),
+
+    updateRestaurantMenuItem: (restaurantId, itemId, formData) =>
+        postMultipart(`/api/admin/restaurants/${restaurantId}/menu-items/${itemId}`, formData, 'put'),
+
+    deleteRestaurantMenuItem: (restaurantId, itemId) =>
+        api.delete(`/api/admin/restaurants/${restaurantId}/menu-items/${itemId}`),
+
 
     // Shops
     shops: (

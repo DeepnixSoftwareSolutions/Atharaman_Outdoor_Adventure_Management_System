@@ -40,6 +40,8 @@ import {
     useConfirm,
 } from '@/Contexts/ConfirmContext';
 
+import RestaurantMenuManager from '@/Components/Common/RestaurantMenuManager';
+
 
 const emptyForm = {
 
@@ -1888,6 +1890,8 @@ function RestaurantCard({
         );
 
 
+    const [showMenu, setShowMenu] = useState(false);
+
     return (
 
         <div className="flex h-full min-h-[720px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -2103,7 +2107,23 @@ function RestaurantCard({
 
                     </button>
 
+                    <button
+                        type="button"
+                        onClick={() => setShowMenu(prev => !prev)}
+                        className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-black text-amber-800 transition hover:bg-amber-100"
+                    >
+                        <UtensilsCrossed size={16} />
+                        {showMenu ? 'Hide Menu' : `Manage Menu (${restaurant.menu_items_count ?? 0})`}
+                    </button>
+
                 </div>
+
+                {showMenu && (
+                    <RestaurantMenuManager
+                        restaurantId={restaurant.id}
+                        mode="vendor"
+                    />
+                )}
 
             </div>
 

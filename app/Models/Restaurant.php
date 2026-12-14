@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Restaurant extends Model
@@ -71,6 +72,14 @@ class Restaurant extends Model
     }
 
     /**
+     * Food & beverage menu items served at this Restaurant / Cafe.
+     */
+    public function menuItems(): HasMany
+    {
+        return $this->hasMany(MenuItem::class);
+    }
+
+    /**
      * Restaurant images.
      */
     public function images(): MorphMany
@@ -85,6 +94,11 @@ class Restaurant extends Model
     {
         static::deleting(
             function (Restaurant $restaurant) {
+
+                $restaurant
+                    ->menuItems()
+                    ->get()
+                    ->each(fn (MenuItem $item) => $item->delete());
 
                 $restaurant
                     ->images()

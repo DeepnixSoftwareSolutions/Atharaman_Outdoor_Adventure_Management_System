@@ -131,6 +131,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/vendor/restaurants/{id}', [RestaurantController::class, 'update']);
     Route::delete('/vendor/restaurants/{id}', [RestaurantController::class, 'destroy']);
 
+    // Restaurant Menu Items
+    Route::get('/vendor/restaurants/{restaurantId}/menu-items', [RestaurantController::class, 'myMenuItems']);
+    Route::post('/vendor/restaurants/{restaurantId}/menu-items', [RestaurantController::class, 'storeMenuItem']);
+    Route::put('/vendor/restaurants/{restaurantId}/menu-items/{itemId}', [RestaurantController::class, 'updateMenuItem']);
+    Route::delete('/vendor/restaurants/{restaurantId}/menu-items/{itemId}', [RestaurantController::class, 'destroyMenuItem']);
+
     // Guides
     Route::get('/vendor/guide', [GuideController::class, 'myGuide']);
     Route::post('/vendor/guide', [GuideController::class, 'store']);
@@ -212,6 +218,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/restaurants', [RestaurantController::class, 'adminStore']);
         Route::put('/restaurants/{id}', [RestaurantController::class, 'adminUpdate']);
         Route::delete('/restaurants/{id}', [RestaurantController::class, 'adminDestroy']);
+
+        // Restaurant Menu Item Management
+        Route::get('/restaurants/{restaurantId}/menu-items', [RestaurantController::class, 'adminMenuItems']);
+        Route::post('/restaurants/{restaurantId}/menu-items', [RestaurantController::class, 'adminStoreMenuItem']);
+        Route::put('/restaurants/{restaurantId}/menu-items/{itemId}', [RestaurantController::class, 'adminUpdateMenuItem']);
+        Route::delete('/restaurants/{restaurantId}/menu-items/{itemId}', [RestaurantController::class, 'adminDestroyMenuItem']);
 
         // Vehicle Management
         Route::get('/vehicles', [VehicleController::class, 'adminIndex']);

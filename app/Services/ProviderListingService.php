@@ -127,18 +127,19 @@ class ProviderListingService
         UploadedFile $file
     ): void {
 
-        $imageUrl =
-            app(ImageStorageService::class)
-                ->store(
-                    $file,
-                    'vendor_images'
-                );
+        $path =
+            $file->store(
+                'vendor_images',
+                'public'
+            );
 
         $model
             ->images()
             ->create([
                 'image_url' =>
-                    $imageUrl,
+                    '/storage/'
+                    .
+                    $path,
 
                 'is_primary' =>
                     true,
@@ -181,18 +182,19 @@ class ProviderListingService
             $index => $file
         ) {
 
-            $imageUrl =
-                app(ImageStorageService::class)
-                    ->store(
-                        $file,
-                        'vendor_images'
-                    );
+            $path =
+                $file->store(
+                    'vendor_images',
+                    'public'
+                );
 
             $model
                 ->images()
                 ->create([
                     'image_url' =>
-                        $imageUrl,
+                        '/storage/'
+                        .
+                        $path,
 
                     'is_primary' =>
                         $index === 0,
