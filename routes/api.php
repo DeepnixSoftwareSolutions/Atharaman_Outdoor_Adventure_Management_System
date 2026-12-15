@@ -40,6 +40,8 @@ Route::prefix('catalog')->group(function () {
     Route::get('/vehicles', [PublicCatalogController::class, 'getVehicles']);
     Route::get('/vehicles/{id}', [PublicCatalogController::class, 'showVehicle']);
 
+    Route::get('/shops/{id}', [PublicCatalogController::class, 'showShop']);
+
     Route::get('/shop-items', [PublicCatalogController::class, 'getShopItems']);
     Route::get('/shop-items/{id}', [PublicCatalogController::class, 'showShopItem']);
 });

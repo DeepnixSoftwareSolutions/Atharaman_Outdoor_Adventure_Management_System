@@ -109,10 +109,16 @@ const emptyForm = {
     item_category:
         'camping_gear',
 
+    listing_type:
+        'rental',
+
     description:
         '',
 
     rental_price_per_day:
+        '',
+
+    retail_price:
         '',
 
     stock_quantity:
@@ -539,6 +545,11 @@ export default function ShopItems() {
                         ??
                         'camping_gear',
 
+                    listing_type:
+                        data.listing_type
+                        ??
+                        'rental',
+
                     description:
                         data.description
                         ??
@@ -546,6 +557,11 @@ export default function ShopItems() {
 
                     rental_price_per_day:
                         data.rental_price_per_day
+                        ??
+                        '',
+
+                    retail_price:
+                        data.retail_price
                         ??
                         '',
 
@@ -802,9 +818,23 @@ export default function ShopItems() {
 
 
                 data.append(
-                    'rental_price_per_day',
-                    form.rental_price_per_day,
+                    'listing_type',
+                    form.listing_type || 'rental',
                 );
+
+                if (form.rental_price_per_day !== '' && form.rental_price_per_day !== null) {
+                    data.append(
+                        'rental_price_per_day',
+                        form.rental_price_per_day,
+                    );
+                }
+
+                if (form.retail_price !== '' && form.retail_price !== null) {
+                    data.append(
+                        'retail_price',
+                        form.retail_price,
+                    );
+                }
 
 
                 data.append(
@@ -1763,21 +1793,40 @@ function ShopItemForm({
                 </Field>
 
 
-                <NumberField
-                    label="Rental Price per Day (LKR) *"
-                    value={
-                        form.rental_price_per_day
-                    }
-                    required
-                    step="0.01"
-                    onChange={
-                        value =>
-                            updateField(
-                                'rental_price_per_day',
-                                value,
-                            )
-                    }
-                />
+                <label className="block">
+                    <span className="text-xs font-black uppercase tracking-wider text-slate-600">
+                        Listing Type *
+                    </span>
+                    <select
+                        value={form.listing_type || 'rental'}
+                        onChange={e => updateField('listing_type', e.target.value)}
+                        className="mt-1.5 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    >
+                        <option value="rental">For Rent Only</option>
+                        <option value="retail">For Sale (Retail Only)</option>
+                        <option value="both">Both Rent &amp; Sale</option>
+                    </select>
+                </label>
+
+                {(form.listing_type === 'rental' || form.listing_type === 'both' || !form.listing_type) && (
+                    <NumberField
+                        label="Rental Price per Day (LKR) *"
+                        value={form.rental_price_per_day}
+                        required
+                        step="0.01"
+                        onChange={value => updateField('rental_price_per_day', value)}
+                    />
+                )}
+
+                {(form.listing_type === 'retail' || form.listing_type === 'both') && (
+                    <NumberField
+                        label="Retail Price / Buy (LKR) *"
+                        value={form.retail_price}
+                        required
+                        step="0.01"
+                        onChange={value => updateField('retail_price', value)}
+                    />
+                )}
 
 
                 <NumberField
@@ -2185,11 +2234,31 @@ function ShopItemDetails({
                     />
 
                     <Info
+                        label="Listing Type"
+                        value={
+                            item.listing_type === 'retail'
+                                ? 'For Sale (Retail)'
+                                : item.listing_type === 'both'
+                                    ? 'Rent & Sale'
+                                    : 'For Rent'
+                        }
+                    />
+
+                    <Info
                         label="Rental Price / Day"
                         value={
-                            money(
-                                item.rental_price_per_day,
-                            )
+                            item.rental_price_per_day !== null && item.rental_price_per_day !== undefined
+                                ? money(item.rental_price_per_day)
+                                : '—'
+                        }
+                    />
+
+                    <Info
+                        label="Retail Price (Buy)"
+                        value={
+                            item.retail_price !== null && item.retail_price !== undefined
+                                ? money(item.retail_price)
+                                : '—'
                         }
                     />
 

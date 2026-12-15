@@ -37,6 +37,17 @@ export default function ShopItemCard({
             fallback
         );
 
+    const listingType = item.listing_type ?? 'rental';
+    const hasRental = (listingType === 'rental' || listingType === 'both') && item.rental_price_per_day !== null && item.rental_price_per_day !== undefined && item.rental_price_per_day !== '';
+    const hasRetail = (listingType === 'retail' || listingType === 'both') && item.retail_price !== null && item.retail_price !== undefined && item.retail_price !== '';
+
+    const typeBadge =
+        listingType === 'retail'
+            ? { label: 'For Sale', className: 'bg-amber-500/90 text-white' }
+            : listingType === 'both'
+                ? { label: 'Rent & Buy', className: 'bg-violet-600/90 text-white' }
+                : { label: 'For Rent', className: 'bg-blue-600/90 text-white' };
+
 
     return (
 
@@ -72,7 +83,7 @@ export default function ShopItemCard({
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
 
-                <div className="absolute left-5 top-5">
+                <div className="absolute left-5 top-5 flex flex-wrap gap-2">
 
                     <span className="rounded-2xl bg-orange-500/90 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white shadow-lg">
 
@@ -82,6 +93,10 @@ export default function ShopItemCard({
                             )
                         }
 
+                    </span>
+
+                    <span className={`rounded-2xl px-3 py-2 text-[10px] font-black uppercase tracking-widest shadow-lg ${typeBadge.className}`}>
+                        {typeBadge.label}
                     </span>
 
                 </div>
@@ -166,28 +181,32 @@ export default function ShopItemCard({
 
                 <div className="flex items-center justify-between border-t border-gray-50 pt-6">
 
-                    <div>
-
-                        <p className="text-[10px] uppercase tracking-widest text-gray-400">
-                            Rental / Day
-                        </p>
-
-                        <p className="font-black text-gray-900">
-
-                            {
-                                item.rental_price_per_day !== null
-                                &&
-                                item.rental_price_per_day !== undefined
-                                &&
-                                item.rental_price_per_day !== ''
-                                    ? `LKR ${Number(
-                                        item.rental_price_per_day
-                                    ).toLocaleString()}`
-                                    : 'Contact for pricing'
-                            }
-
-                        </p>
-
+                    <div className="space-y-1">
+                        {hasRental && (
+                            <div>
+                                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                                    Rent / Day
+                                </p>
+                                <p className="font-black text-gray-900">
+                                    LKR {Number(item.rental_price_per_day).toLocaleString()}
+                                </p>
+                            </div>
+                        )}
+                        {hasRetail && (
+                            <div>
+                                <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600">
+                                    Buy (Retail)
+                                </p>
+                                <p className="font-black text-gray-900">
+                                    LKR {Number(item.retail_price).toLocaleString()}
+                                </p>
+                            </div>
+                        )}
+                        {!hasRental && !hasRetail && (
+                            <p className="font-black text-gray-900">
+                                Contact for pricing
+                            </p>
+                        )}
                     </div>
 
 
