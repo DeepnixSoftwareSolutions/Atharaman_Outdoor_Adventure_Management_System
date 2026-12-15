@@ -13,15 +13,18 @@ class ShopItem extends Model
 
         'item_name',
         'item_category',
+        'listing_type',
 
         'description',
 
         'rental_price_per_day',
+        'retail_price',
         'stock_quantity',
     ];
 
     protected $casts = [
         'rental_price_per_day' => 'decimal:2',
+        'retail_price' => 'decimal:2',
         'stock_quantity' => 'integer',
     ];
 

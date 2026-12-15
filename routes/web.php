@@ -95,6 +95,17 @@ Route::get(
 )->name('vehicles.show');
 
 
+// Shops
+Route::get(
+    '/shops/{id}',
+    fn ($id) => Inertia::render(
+        'Public/ShopDetails',
+        [
+            'shopId' => (int) $id
+        ]
+    )
+)->name('shops.show');
+
 // Shop Items
 Route::get(
     '/shop-items',
@@ -124,6 +135,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         '/saved',
         fn () => Inertia::render('Profile/Saved')
     )->name('saved');
+
+    Route::get(
+        '/my-bookings',
+        fn () => Inertia::render('Profile/MyGuideBookings')
+    )->name('my-bookings');
 
     // Provider Dashboard
     Route::get(

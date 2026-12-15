@@ -399,12 +399,19 @@ export default function ShopItemDetails({
         );
 
 
+    const listingType = item.listing_type ?? 'rental';
+
     const hasPrice =
-        item.rental_price_per_day !== null
-        &&
-        item.rental_price_per_day !== undefined
-        &&
-        item.rental_price_per_day !== '';
+        (listingType === 'rental' || listingType === 'both')
+        && item.rental_price_per_day !== null
+        && item.rental_price_per_day !== undefined
+        && item.rental_price_per_day !== '';
+
+    const hasRetailPrice =
+        (listingType === 'retail' || listingType === 'both')
+        && item.retail_price !== null
+        && item.retail_price !== undefined
+        && item.retail_price !== '';
 
 
     const inStock =
@@ -778,13 +785,21 @@ export default function ShopItemDetails({
                                         icon={
                                             CircleDollarSign
                                         }
-                                        label="Rental Price / Day"
+                                        label={
+                                            hasPrice && hasRetailPrice
+                                                ? 'Rent / Buy Price'
+                                                : hasRetailPrice
+                                                    ? 'Retail Price (Buy)'
+                                                    : 'Rental Price / Day'
+                                        }
                                         value={
-                                            hasPrice
-                                                ? `LKR ${Number(
-                                                    item.rental_price_per_day
-                                                ).toLocaleString()}`
-                                                : 'Contact for pricing'
+                                            hasPrice && hasRetailPrice
+                                                ? `Rent: LKR ${Number(item.rental_price_per_day).toLocaleString()}/day • Buy: LKR ${Number(item.retail_price).toLocaleString()}`
+                                                : hasRetailPrice
+                                                    ? `LKR ${Number(item.retail_price).toLocaleString()}`
+                                                    : hasPrice
+                                                        ? `LKR ${Number(item.rental_price_per_day).toLocaleString()}`
+                                                        : 'Contact for pricing'
                                         }
                                     />
 
@@ -996,36 +1011,44 @@ export default function ShopItemDetails({
 
                                 {/* PRICE */}
 
-                                <section className="rounded-[2rem] border border-orange-100 bg-orange-50 p-7">
+                                <section className="space-y-4 rounded-[2rem] border border-orange-100 bg-orange-50 p-7">
+                                    {hasPrice && (
+                                        <div>
+                                            <p className="text-xs font-black uppercase tracking-[0.15em] text-blue-600">
+                                                Rental / Day
+                                            </p>
+                                            <p className="mt-1 text-3xl font-black text-slate-900">
+                                                LKR {Number(item.rental_price_per_day).toLocaleString()}
+                                            </p>
+                                        </div>
+                                    )}
 
-                                    <p className="text-xs font-black uppercase tracking-[0.15em] text-orange-600">
-                                        Rental / Day
-                                    </p>
+                                    {hasRetailPrice && (
+                                        <div>
+                                            <p className="text-xs font-black uppercase tracking-[0.15em] text-amber-600">
+                                                Buy (Retail Price)
+                                            </p>
+                                            <p className="mt-1 text-3xl font-black text-slate-900">
+                                                LKR {Number(item.retail_price).toLocaleString()}
+                                            </p>
+                                        </div>
+                                    )}
 
+                                    {!hasPrice && !hasRetailPrice && (
+                                        <p className="text-xl font-black text-slate-900">
+                                            Contact for pricing
+                                        </p>
+                                    )}
 
-                                    {
-                                        hasPrice
-                                            ? (
-
-                                                <p className="mt-2 text-3xl font-black text-slate-900">
-
-                                                    LKR {
-                                                        Number(
-                                                            item.rental_price_per_day
-                                                        ).toLocaleString()
-                                                    }
-
-                                                </p>
-                                            )
-
-                                            : (
-
-                                                <p className="mt-2 text-xl font-black text-slate-900">
-                                                    Contact for pricing
-                                                </p>
-                                            )
-                                    }
-
+                                    {item.shop?.id && (
+                                        <button
+                                            type="button"
+                                            onClick={() => router.visit(`/shops/${item.shop.id}`)}
+                                            className="mt-2 inline-flex w-full items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-xs font-black text-white transition hover:bg-slate-800"
+                                        >
+                                            Visit {item.shop.shop_name}
+                                        </button>
+                                    )}
                                 </section>
 
                             </div>
@@ -1490,12 +1513,19 @@ function ShopfrontItemCard({
         );
 
 
+    const listingType = item.listing_type ?? 'rental';
+
     const hasPrice =
-        item.rental_price_per_day !== null
-        &&
-        item.rental_price_per_day !== undefined
-        &&
-        item.rental_price_per_day !== '';
+        (listingType === 'rental' || listingType === 'both')
+        && item.rental_price_per_day !== null
+        && item.rental_price_per_day !== undefined
+        && item.rental_price_per_day !== '';
+
+    const hasRetailPrice =
+        (listingType === 'retail' || listingType === 'both')
+        && item.retail_price !== null
+        && item.retail_price !== undefined
+        && item.retail_price !== '';
 
 
     return (

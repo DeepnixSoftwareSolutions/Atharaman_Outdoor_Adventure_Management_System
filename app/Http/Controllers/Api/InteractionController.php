@@ -8,6 +8,7 @@ use App\Models\Guide;
 use App\Models\Accommodation;
 use App\Models\Restaurant;
 use App\Models\Location;
+use App\Models\Shop;
 use App\Models\ShopItem;
 use App\Models\UserInteraction;
 use App\Models\Vehicle;
@@ -212,6 +213,7 @@ class InteractionController extends Controller
             Accommodation::class => 'accommodation',
             Restaurant::class => 'restaurant',
             Vehicle::class => 'vehicle',
+            Shop::class => 'shop',
             ShopItem::class => 'shop_item',
         ];
 
@@ -263,6 +265,7 @@ class InteractionController extends Controller
                         Accommodation::class,
                         Restaurant::class,
                         Vehicle::class,
+                        Shop::class,
                     ],
                     true
                 )
@@ -477,6 +480,9 @@ class InteractionController extends Controller
                 'vehicle' =>
                     Vehicle::class,
 
+                'shop' =>
+                    Shop::class,
+
                 'shop_item' =>
                     ShopItem::class,
 
@@ -517,6 +523,7 @@ class InteractionController extends Controller
             ],
 
             'vehicle',
+            'shop',
             'shop_item' => [
                 'phone',
                 'whatsapp',
@@ -569,7 +576,8 @@ class InteractionController extends Controller
                         $entity->email,
                 },
 
-            'vehicle' =>
+            'vehicle',
+            'shop' =>
                 match (
                     $contactType
                 ) {

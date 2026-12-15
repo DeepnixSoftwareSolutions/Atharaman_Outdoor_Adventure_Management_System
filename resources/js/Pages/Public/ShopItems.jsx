@@ -106,6 +106,14 @@ export default function ShopItems() {
             'all'
         );
 
+    const [
+        selectedListingType,
+        setSelectedListingType
+    ] =
+        useState(
+            'all'
+        );
+
 
     const [
         currentPage,
@@ -205,7 +213,8 @@ export default function ShopItems() {
 
         },
         [
-            selectedCategory
+            selectedCategory,
+            selectedListingType
         ]
     );
 
@@ -265,6 +274,16 @@ export default function ShopItems() {
 
                             params.category =
                                 selectedCategory;
+                        }
+
+                        if (
+                            selectedListingType
+                            !==
+                            'all'
+                        ) {
+
+                            params.listing_type =
+                                selectedListingType;
                         }
 
 
@@ -368,7 +387,8 @@ export default function ShopItems() {
         [
             currentPage,
             debouncedSearch,
-            selectedCategory
+            selectedCategory,
+            selectedListingType
         ]
     );
 
@@ -497,7 +517,7 @@ export default function ShopItems() {
 
                         <p className="mx-auto max-w-2xl text-lg font-medium text-white/80 md:text-xl">
 
-                            Rent camping, trekking, photography, water-sport and travel equipment from trusted ATHARAMAN partners.
+                            Rent or buy camping, trekking, photography, water-sport and travel equipment from trusted ATHARAMAN partners.
 
                         </p>
 
@@ -513,9 +533,30 @@ export default function ShopItems() {
                 <main className="relative z-20 mx-auto -mt-12 max-w-full px-6 pb-32 lg:px-12">
 
 
-                    {/* SEARCH + FILTER */}
+                    {/* RENTAL / RETAIL TABS + SEARCH + FILTER */}
 
-                    <div className="mb-12 rounded-[2.5rem] border border-white/50 bg-white/80 p-8 shadow-2xl backdrop-blur-xl">
+                    <div className="mb-12 space-y-6 rounded-[2.5rem] border border-white/50 bg-white/80 p-8 shadow-2xl backdrop-blur-xl">
+
+                        <div className="flex flex-wrap items-center gap-3">
+                            {[
+                                { value: 'all', label: 'All Equipment' },
+                                { value: 'rental', label: 'For Rent' },
+                                { value: 'retail', label: 'For Sale (Retail)' },
+                            ].map(tab => (
+                                <button
+                                    key={tab.value}
+                                    type="button"
+                                    onClick={() => setSelectedListingType(tab.value)}
+                                    className={`rounded-2xl px-6 py-3 text-sm font-black transition ${
+                                        selectedListingType === tab.value
+                                            ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/25'
+                                            : 'border border-slate-200 bg-white text-slate-600 hover:border-orange-200 hover:text-orange-600'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
 
                         <SearchAndFilter
                             searchTerm={

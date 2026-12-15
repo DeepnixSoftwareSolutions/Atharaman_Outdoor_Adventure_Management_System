@@ -18,7 +18,9 @@ export default function NearbyServicesSection({
     subtitle,
     items = [],
     renderItem,
-    showDistance = false
+    showDistance = false,
+    headerAction = null,
+    emptyMessage = null,
 }) {
 
     const scrollRef =
@@ -27,6 +29,7 @@ export default function NearbyServicesSection({
 
     if (
         items.length === 0
+        && !emptyMessage
     ) {
         return null;
     }
@@ -85,9 +88,12 @@ export default function NearbyServicesSection({
                 </div>
 
 
-                {
-                    items.length > 4
-                    && (
+                <div className="flex flex-wrap items-center gap-3">
+                    {headerAction}
+
+                    {
+                        items.length > 4
+                        && (
 
                         <div className="hidden items-center gap-2 sm:flex">
 
@@ -131,16 +137,25 @@ export default function NearbyServicesSection({
                         </div>
                     )
                 }
+                </div>
 
             </div>
 
 
-            <div
-                ref={
-                    scrollRef
-                }
-                className="flex snap-x snap-mandatory gap-7 overflow-x-auto pb-4 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
+            {
+                items.length === 0
+                    ? (
+                        <div className="rounded-[2rem] border border-dashed border-slate-200 bg-white px-6 py-10 text-center">
+                            <p className="text-sm font-bold text-slate-600">{emptyMessage}</p>
+                        </div>
+                    )
+                    : (
+                        <div
+                            ref={
+                                scrollRef
+                            }
+                            className="flex snap-x snap-mandatory gap-7 overflow-x-auto pb-4 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        >
 
                 {
                     items.map(
@@ -202,7 +217,9 @@ export default function NearbyServicesSection({
                     )
                 }
 
-            </div>
+                        </div>
+                    )
+            }
 
         </section>
     );

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\RoleRequestController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\GuideController;
+use App\Http\Controllers\Api\GuidePortfolioController;
 use App\Http\Controllers\Api\AccommodationController;
 use App\Http\Controllers\Api\RestaurantController;
 use App\Http\Controllers\Api\VehicleController;
@@ -39,6 +40,8 @@ Route::prefix('catalog')->group(function () {
 
     Route::get('/vehicles', [PublicCatalogController::class, 'getVehicles']);
     Route::get('/vehicles/{id}', [PublicCatalogController::class, 'showVehicle']);
+
+    Route::get('/shops/{id}', [PublicCatalogController::class, 'showShop']);
 
     Route::get('/shop-items', [PublicCatalogController::class, 'getShopItems']);
     Route::get('/shop-items/{id}', [PublicCatalogController::class, 'showShopItem']);
@@ -142,6 +145,26 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/vendor/guide', [GuideController::class, 'store']);
     Route::put('/vendor/guide/{id}', [GuideController::class, 'update']);
     Route::delete('/vendor/guide/{id}', [GuideController::class, 'destroy']);
+
+    // Guide Portfolio: Trips, Gallery, Calendar & Incoming Bookings
+    Route::get('/vendor/guide/trips', [GuidePortfolioController::class, 'myTrips']);
+    Route::post('/vendor/guide/trips', [GuidePortfolioController::class, 'storeTrip']);
+    Route::delete('/vendor/guide/trips/{tripId}', [GuidePortfolioController::class, 'destroyTrip']);
+
+    Route::get('/vendor/guide/gallery', [GuidePortfolioController::class, 'myGallery']);
+    Route::post('/vendor/guide/gallery', [GuidePortfolioController::class, 'storeGalleryPhoto']);
+    Route::delete('/vendor/guide/gallery/{photoId}', [GuidePortfolioController::class, 'destroyGalleryPhoto']);
+
+    Route::get('/vendor/guide/calendar', [GuidePortfolioController::class, 'myCalendar']);
+    Route::post('/vendor/guide/calendar/toggle', [GuidePortfolioController::class, 'toggleBlockedDate']);
+
+    Route::get('/vendor/guide/bookings', [GuidePortfolioController::class, 'incomingBookings']);
+    Route::patch('/vendor/guide/bookings/{bookingId}/respond', [GuidePortfolioController::class, 'respondBooking']);
+
+    // Traveler Guide Booking Requests
+    Route::post('/guides/{guideId}/booking-requests', [GuidePortfolioController::class, 'storeBooking']);
+    Route::get('/my-guide-bookings', [GuidePortfolioController::class, 'myBookings']);
+    Route::patch('/my-guide-bookings/{bookingId}/cancel', [GuidePortfolioController::class, 'cancelBooking']);
 
     // Vehicles
     Route::get('/vendor/vehicles', [VehicleController::class, 'myVehicles']);

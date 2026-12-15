@@ -10,6 +10,7 @@ const typeMeta = {
     guide: { label: 'Guide', href: id => `/guides/${id}`, accent: 'text-blue-600 bg-blue-50' },
     accommodation: { label: 'Accommodation', href: id => `/accommodations/${id}`, accent: 'text-emerald-600 bg-emerald-50' },
     restaurant: { label: 'Restaurant & Cafe', href: id => `/restaurants/${id}`, accent: 'text-amber-600 bg-amber-50' },
+    shop: { label: 'Gear Shop', href: id => `/shops/${id}`, accent: 'text-violet-600 bg-violet-50' },
     shop_item: { label: 'Equipment', href: id => `/shop-items/${id}`, accent: 'text-orange-600 bg-orange-50' },
     vehicle: { label: 'Vehicle', href: id => `/vehicles/${id}`, accent: 'text-cyan-600 bg-cyan-50' },
 };
@@ -19,6 +20,7 @@ const fallbacks = {
     guide: 'https://images.pexels.com/photos/3760259/pexels-photo-3760259.jpeg?auto=compress&cs=tinysrgb&w=900',
     accommodation: 'https://images.pexels.com/photos/1838554/pexels-photo-1838554.jpeg?auto=compress&cs=tinysrgb&w=900',
     restaurant: 'https://images.pexels.com/photos/262978/pexels-photo-262978.jpeg?auto=compress&cs=tinysrgb&w=900',
+    shop: 'https://images.pexels.com/photos/1036857/pexels-photo-1036857.jpeg?auto=compress&cs=tinysrgb&w=900',
     shop_item: 'https://images.pexels.com/photos/1687845/pexels-photo-1687845.jpeg?auto=compress&cs=tinysrgb&w=900',
     vehicle: 'https://images.pexels.com/photos/1119487/pexels-photo-1119487.jpeg?auto=compress&cs=tinysrgb&w=900',
 };
@@ -104,7 +106,7 @@ function SavedCard({ item, removing, onRemove }) {
     const meta = typeMeta[item.entity_type];
     const primary = entity.images?.find(image => image.is_primary) ?? entity.images?.[0] ?? null;
     const image = primary ? resolveImageUrl(primary, fallbacks[item.entity_type]) : fallbacks[item.entity_type];
-    const title = entity.name ?? entity.accommodation_name ?? entity.restaurant_name ?? entity.vehicle_make_model ?? entity.item_name ?? entity.business_profile?.display_name ?? 'Saved listing';
+    const title = entity.name ?? entity.accommodation_name ?? entity.restaurant_name ?? entity.shop_name ?? entity.vehicle_make_model ?? entity.item_name ?? entity.business_profile?.display_name ?? 'Saved listing';
     const subtitle = entity.location_label ?? entity.district ?? entity.address ?? entity.shop?.shop_name ?? entity.specialty ?? null;
     const rating = Number(entity.reviews_avg_rating ?? 0);
     const key = `${item.entity_type}-${entity.id}`;

@@ -8,6 +8,7 @@ use App\Models\Guide;
 use App\Models\Accommodation;
 use App\Models\Restaurant;
 use App\Models\Location;
+use App\Models\Shop;
 use App\Models\ShopItem;
 use App\Models\Vehicle;
 
@@ -1410,6 +1411,19 @@ class PublicCatalogController extends Controller
                                 'id'
                             ),
 
+                    'trips' =>
+                        fn ($query) =>
+                            $query
+                                ->with([
+                                    'location:id,name,district',
+                                    'images',
+                                ])
+                                ->orderByDesc('trip_date'),
+
+                    'galleryPhotos' =>
+                        fn ($query) =>
+                            $query->latest(),
+
                     'reviews' =>
                         fn ($query) =>
                             $query
@@ -1482,6 +1496,9 @@ class PublicCatalogController extends Controller
                 ->findOrFail(
                     $id
                 );
+
+        $guide->setAttribute('booked_dates', $guide->bookedDateStrings());
+        $guide->setAttribute('blocked_dates', $guide->blockedDateStrings());
 
 
         /*
@@ -2006,6 +2023,11 @@ class PublicCatalogController extends Controller
                     'in:camping_gear,hiking_trekking,water_sports,photography,entertainment,general_travel',
                 ],
 
+                'listing_type' => [
+                    'nullable',
+                    'in:rental,retail,both',
+                ],
+
                 'per_page' => [
                     'nullable',
                     'integer',
@@ -2036,6 +2058,11 @@ class PublicCatalogController extends Controller
 
         $category =
             $validated['category']
+            ??
+            null;
+
+        $listingType =
+            $validated['listing_type']
             ??
             null;
 
@@ -2093,6 +2120,19 @@ class PublicCatalogController extends Controller
                             'item_category',
                             $category
                         )
+                )
+
+                ->when(
+                    $listingType,
+                    function ($query) use ($listingType) {
+                        if ($listingType === 'rental') {
+                            $query->whereIn('listing_type', ['rental', 'both']);
+                        } elseif ($listingType === 'retail') {
+                            $query->whereIn('listing_type', ['retail', 'both']);
+                        } else {
+                            $query->where('listing_type', $listingType);
+                        }
+                    }
                 )
 
 
@@ -2638,7 +2678,25 @@ class PublicCatalogController extends Controller
 
         $shops =
             collect($candidates['shops'])
-                ->sortBy('distance_meters')
+                ->map(function ($shop) {
+                    $items = collect($shop->items ?? []);
+                    $rentalCount = $items->filter(fn ($i) => in_array($i->listing_type ?? 'rental', ['rental', 'both'], true))->count();
+                    $retailCount = $items->filter(fn ($i) => in_array($i->listing_type ?? 'rental', ['retail', 'both'], true))->count();
+                    $ratedItems = $items->filter(fn ($i) => $i->reviews_avg_rating !== null);
+                    $avgRating = $ratedItems->isNotEmpty()
+                        ? round((float) $ratedItems->avg('reviews_avg_rating'), 2)
+                        : null;
+                    $totalReviews = (int) $items->sum('reviews_count');
+
+                    $shop->setAttribute('items_count', $items->count());
+                    $shop->setAttribute('rental_items_count', $rentalCount);
+                    $shop->setAttribute('retail_items_count', $retailCount);
+                    $shop->setAttribute('reviews_avg_rating', $avgRating);
+                    $shop->setAttribute('reviews_count', $totalReviews);
+
+                    return $shop;
+                })
+                ->sort($rankByReviewsThenDistance)
                 ->values();
 
 
@@ -2714,5 +2772,59 @@ class PublicCatalogController extends Controller
                     $shopItems,
             ],
         ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | SHOP DETAILS (PUBLIC)
+    |--------------------------------------------------------------------------
+    */
+
+    public function showShop(int $id): JsonResponse
+    {
+        $shop = Shop::query()
+            ->select('shops.*')
+            ->selectRaw('ST_X(coordinates::geometry) AS longitude, ST_Y(coordinates::geometry) AS latitude')
+            ->with([
+                'images' => fn ($q) => $q->orderByDesc('is_primary')->orderBy('id'),
+                'businessProfile' => fn ($q) => $q
+                    ->select(['id', 'role_id', 'display_name', 'description'])
+                    ->with('role:id,name,display_name'),
+                'items' => fn ($q) => $q
+                    ->with(['images' => fn ($iq) => $iq->orderByDesc('is_primary')->orderBy('id')])
+                    ->withAvg('reviews', 'rating')
+                    ->withCount('reviews')
+                    ->orderBy('item_name'),
+            ])
+            ->findOrFail($id);
+
+        $items = collect($shop->items ?? []);
+        $ratedItems = $items->filter(fn ($i) => $i->reviews_avg_rating !== null);
+
+        $shop->setAttribute('items_count', $items->count());
+        $shop->setAttribute(
+            'rental_items_count',
+            $items->filter(fn ($i) => in_array($i->listing_type ?? 'rental', ['rental', 'both'], true))->count()
+        );
+        $shop->setAttribute(
+            'retail_items_count',
+            $items->filter(fn ($i) => in_array($i->listing_type ?? 'rental', ['retail', 'both'], true))->count()
+        );
+        $shop->setAttribute(
+            'reviews_avg_rating',
+            $ratedItems->isNotEmpty() ? round((float) $ratedItems->avg('reviews_avg_rating'), 2) : null
+        );
+        $shop->setAttribute('reviews_count', (int) $items->sum('reviews_count'));
+
+        $shop->setAttribute('contact_options', [
+            'phone' => filled($shop->contact_number),
+            'whatsapp' => filled($shop->whatsapp_number),
+            'email' => false,
+        ]);
+
+        $shop->makeHidden(['contact_number', 'whatsapp_number']);
+
+        return response()->json($shop);
     }
 }

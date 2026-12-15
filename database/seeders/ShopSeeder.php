@@ -265,6 +265,41 @@ class ShopSeeder extends Seeder
 
             $shop->items()->delete();
             foreach ($items as $itemData) {
+                $name = strtolower($itemData['item_name'] ?? '');
+                $daily = (float) ($itemData['rental_price_per_day'] ?? 1000);
+
+                if (!isset($itemData['listing_type'])) {
+                    if (
+                        str_contains($name, 'first aid')
+                        || str_contains($name, 'poncho')
+                        || str_contains($name, 'dry bag')
+                        || str_contains($name, 'leech')
+                        || str_contains($name, 'repellent')
+                        || str_contains($name, 'power bank')
+                        || str_contains($name, 'headlamp')
+                        || str_contains($name, 'bottle')
+                        || str_contains($name, 'umbrella')
+                        || ($itemData['item_category'] ?? '') === 'general_travel'
+                    ) {
+                        $itemData['listing_type'] = 'retail';
+                        $itemData['retail_price'] = round(max(1200, $daily * 4.5), -1);
+                        $itemData['rental_price_per_day'] = null;
+                    } elseif (
+                        str_contains($name, 'boot')
+                        || str_contains($name, 'pole')
+                        || str_contains($name, 'sleeping bag')
+                        || str_contains($name, 'hammock')
+                        || str_contains($name, 'snorkel')
+                        || str_contains($name, 'backpack')
+                    ) {
+                        $itemData['listing_type'] = 'both';
+                        $itemData['retail_price'] = round(max(4500, $daily * 9), -2);
+                    } else {
+                        $itemData['listing_type'] = 'rental';
+                        $itemData['retail_price'] = null;
+                    }
+                }
+
                 $shop->items()->create($itemData);
             }
         }

@@ -31,7 +31,7 @@ import AccommodationCard from '@/Components/Public/Catalog/AccommodationCard';
 import RestaurantCard from '@/Components/Public/Catalog/RestaurantCard';
 import GuideCard from '@/Components/Public/Catalog/GuideCard';
 import VehicleCard from '@/Components/Public/Catalog/VehicleCard';
-import ShopItemCard from '@/Components/Public/Catalog/ShopItemCard';
+import ShopCard from '@/Components/Public/Catalog/ShopCard';
 import LocationCard from '@/Components/Public/Catalog/LocationCard';
 
 import {
@@ -98,6 +98,11 @@ export default function LocationDetails({
         nearbyServicesLoading,
         setNearbyServicesLoading
     ] = useState(true);
+
+    const [
+        shopRadiusKm,
+        setShopRadiusKm
+    ] = useState(30);
 
 
     const [
@@ -590,7 +595,7 @@ export default function LocationDetails({
                                     </h2>
 
                                     <p className="mt-2 text-sm text-slate-500">
-                                        Nearest accommodations, restaurants &amp; cafes, transport, and rental gear shops within 30 km (click any pin for rating &amp; distance).
+                                        Nearest accommodations, restaurants &amp; cafes, transport, and gear &amp; equipment shops within 30 km (click any pin for rating &amp; distance).
                                     </p>
 
                                 </div>
@@ -647,9 +652,9 @@ export default function LocationDetails({
                                             latitude: shop.latitude,
                                             longitude: shop.longitude,
                                             distance_meters: shop.distance_meters,
-                                            rating: shop.items?.[0]?.reviews_avg_rating ?? 0,
-                                            reviews_count: shop.items?.[0]?.reviews_count ?? 0,
-                                            href: shop.items?.[0] ? `/shop-items/${shop.items[0].id}` : '/shop-items',
+                                            rating: shop.reviews_avg_rating ?? 0,
+                                            reviews_count: shop.reviews_count ?? 0,
+                                            href: `/shops/${shop.id}`,
                                         })),
                                     ]}
                                 />
@@ -879,7 +884,7 @@ export default function LocationDetails({
                             </h2>
 
                             <p className="mt-3 max-w-3xl text-slate-500">
-                                Nearest accommodations, restaurants &amp; cafes, transport, and rental gear within 30 km — ranked by customer reviews &amp; distance. Local guides are matched by destinations they serve.
+                                Nearest accommodations, restaurants &amp; cafes, transport, and gear &amp; equipment shops within 30 km — ranked by customer reviews &amp; distance. Local guides are matched by destinations they serve.
                             </p>
 
                         </div>
@@ -1013,31 +1018,55 @@ export default function LocationDetails({
                                         />
 
 
-                                        <NearbyServicesSection
-                                            title="Rental Gear"
-                                            subtitle="Equipment available from the nearest rental shops, ranked by reviews."
-                                            showDistance
-                                            items={
-                                                bundle.shop_items
-                                                ??
-                                                []
-                                            }
-                                            renderItem={
-                                                item => (
-
-                                                    <ShopItemCard
-                                                        item={item}
-                                                        onClick={
-                                                            () =>
-                                                                router.visit(
-                                                                    `/shop-items/${item.id}`
-                                                                )
-                                                        }
-                                                    />
-
-                                                )
-                                            }
-                                        />
+                                        {
+                                            (bundle.shops?.length ?? 0) > 0 && (
+                                                <NearbyServicesSection
+                                                    title="Gear & Equipment Shops"
+                                                    subtitle={`Nearest rental & retail outdoor gear shops within ${shopRadiusKm} km, ranked by reviews.`}
+                                                    showDistance
+                                                    headerAction={
+                                                        <div className="inline-flex items-center rounded-full border border-slate-200 bg-white p-1 shadow-sm">
+                                                            {[3, 10, 30].map(km => (
+                                                                <button
+                                                                    key={km}
+                                                                    type="button"
+                                                                    onClick={() => setShopRadiusKm(km)}
+                                                                    className={`rounded-full px-3.5 py-1.5 text-xs font-black transition ${
+                                                                        shopRadiusKm === km
+                                                                            ? 'bg-violet-600 text-white shadow-sm'
+                                                                            : 'text-slate-600 hover:text-violet-600'
+                                                                    }`}
+                                                                >
+                                                                    {km} km
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    }
+                                                    emptyMessage={`No gear & equipment shops found within ${shopRadiusKm} km. Try switching to 10 km or 30 km.`}
+                                                    items={
+                                                        (bundle.shops ?? []).filter(
+                                                            shop =>
+                                                                shop.distance_meters === null
+                                                                || shop.distance_meters === undefined
+                                                                || Number(shop.distance_meters) <= shopRadiusKm * 1000
+                                                        )
+                                                    }
+                                                    renderItem={
+                                                        shop => (
+                                                            <ShopCard
+                                                                shop={shop}
+                                                                onClick={
+                                                                    () =>
+                                                                        router.visit(
+                                                                            `/shops/${shop.id}`
+                                                                        )
+                                                                }
+                                                            />
+                                                        )
+                                                    }
+                                                />
+                                            )
+                                        }
 
 
                                         {

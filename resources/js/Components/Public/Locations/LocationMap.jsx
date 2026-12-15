@@ -41,7 +41,7 @@ const CATEGORY_META = {
         dotClass: 'bg-cyan-500',
     },
     shop: {
-        label: 'Rental Gear',
+        label: 'Gear & Equipment Shops',
         color: '#8b5cf6',
         badgeClass: 'bg-violet-100 text-violet-800',
         dotClass: 'bg-violet-500',
