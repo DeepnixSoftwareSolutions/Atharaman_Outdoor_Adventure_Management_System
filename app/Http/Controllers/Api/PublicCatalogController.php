@@ -2578,71 +2578,72 @@ class PublicCatalogController extends Controller
             $data['candidates'];
 
 
+        $rankByReviewsThenDistance = fn ($a, $b) =>
+            ((float) ($b->reviews_avg_rating ?? 0) <=> (float) ($a->reviews_avg_rating ?? 0))
+            ?: ((int) ($b->reviews_count ?? 0) <=> (int) ($a->reviews_count ?? 0))
+            ?: ((float) ($a->distance_meters ?? INF) <=> (float) ($b->distance_meters ?? INF));
+
+
         $accommodations =
             $candidates['accommodations']
-
-                ->sortByDesc(
-                    fn ($accommodation) =>
-                        (float) (
-                            $accommodation->reviews_avg_rating
-                            ??
-                            0
-                        )
-                )
-
+                ->sort($rankByReviewsThenDistance)
                 ->values();
 
 
         $restaurants =
             $candidates['restaurants']
-
-                ->sortByDesc(
-                    fn ($restaurant) =>
-                        (float) (
-                            $restaurant->reviews_avg_rating
-                            ??
-                            0
-                        )
-                )
-
+                ->sort($rankByReviewsThenDistance)
                 ->values();
 
 
-        $guides =
-            $candidates['guides']
+        /*
+        |--------------------------------------------------------------------------
+        | GUIDES (LOCATION-LINKED, NOT RESTRICTED BY MAP PROXIMITY)
+        |--------------------------------------------------------------------------
+        | Guides often live in a different city while guiding multiple destinations.
+        | Suggest guides explicitly linked to this location (ordered by reviews),
+        | falling back to spatial candidates only if none are linked yet.
+        */
 
-                ->sortByDesc(
-                    fn ($guide) =>
-                        (float) (
-                            $guide->reviews_avg_rating
-                            ??
-                            0
-                        )
+        $linkedGuides =
+            Guide::query()
+                ->whereHas(
+                    'locations',
+                    fn ($q) => $q->where('locations.id', $location->id)
                 )
+                ->with([
+                    'images' => fn ($query) => $query->where('is_primary', true),
+                    'businessProfile:id,role_id,display_name',
+                    'locations:id,name',
+                ])
+                ->withAvg('reviews', 'rating')
+                ->withCount('reviews')
+                ->get()
+                ->each(fn (Guide $guide) => $guide->makeHidden(['coordinates']));
 
+        $guides =
+            ($linkedGuides->isNotEmpty() ? $linkedGuides : $candidates['guides'])
+                ->sort(fn ($a, $b) =>
+                    ((float) ($b->reviews_avg_rating ?? 0) <=> (float) ($a->reviews_avg_rating ?? 0))
+                    ?: ((int) ($b->reviews_count ?? 0) <=> (int) ($a->reviews_count ?? 0))
+                )
                 ->values();
 
 
         $vehicles =
             $candidates['vehicles']
+                ->sort($rankByReviewsThenDistance)
+                ->values();
 
-                ->sortByDesc(
-                    fn ($vehicle) =>
-                        (float) (
-                            $vehicle->reviews_avg_rating
-                            ??
-                            0
-                        )
-                )
 
+        $shops =
+            collect($candidates['shops'])
+                ->sortBy('distance_meters')
                 ->values();
 
 
         $shopItems =
-            collect(
-                $candidates['shops']
-            )
-
+            $shops
                 ->flatMap(
                     function ($shop) {
 
@@ -2656,6 +2657,21 @@ class PublicCatalogController extends Controller
                                         $shop->shop_name
                                     );
 
+                                    $item->setAttribute(
+                                        'distance_meters',
+                                        $shop->distance_meters
+                                    );
+
+                                    $item->setAttribute(
+                                        'latitude',
+                                        $shop->latitude
+                                    );
+
+                                    $item->setAttribute(
+                                        'longitude',
+                                        $shop->longitude
+                                    );
+
                                     $item->setRelation(
                                         'shop',
                                         $shop
@@ -2667,16 +2683,7 @@ class PublicCatalogController extends Controller
                             );
                     }
                 )
-
-                ->sortByDesc(
-                    fn ($item) =>
-                        (float) (
-                            $item->reviews_avg_rating
-                            ??
-                            0
-                        )
-                )
-
+                ->sort($rankByReviewsThenDistance)
                 ->values();
 
 
@@ -2699,6 +2706,9 @@ class PublicCatalogController extends Controller
 
                 'vehicles' =>
                     $vehicles,
+
+                'shops' =>
+                    $shops,
 
                 'shop_items' =>
                     $shopItems,
