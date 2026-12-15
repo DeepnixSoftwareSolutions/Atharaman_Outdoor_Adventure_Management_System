@@ -136,6 +136,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         fn () => Inertia::render('Profile/Saved')
     )->name('saved');
 
+    Route::get(
+        '/my-bookings',
+        fn () => Inertia::render('Profile/MyGuideBookings')
+    )->name('my-bookings');
+
     // Provider Dashboard
     Route::get(
         '/provider',

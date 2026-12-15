@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     BriefcaseBusiness,
+    CalendarDays,
     ChevronDown,
     Heart,
     Home,
@@ -124,6 +125,9 @@ export default function Navbar() {
                                                 <Link href="/saved" onClick={() => setProfileOpen(false)} className="flex items-center gap-3 px-4 py-3 text-sm font-semibold hover:bg-orange-50 hover:text-orange-700">
                                                     <Heart size={17} /> Saved & Wishlist
                                                 </Link>
+                                                <Link href="/my-bookings" onClick={() => setProfileOpen(false)} className="flex items-center gap-3 px-4 py-3 text-sm font-semibold hover:bg-orange-50 hover:text-orange-700">
+                                                    <CalendarDays size={17} /> My Guide Requests
+                                                </Link>
                                                 {isProvider && (
                                                     <Link href="/provider" onClick={() => setProfileOpen(false)} className="flex items-center gap-3 px-4 py-3 text-sm font-semibold hover:bg-orange-50 hover:text-orange-700">
                                                         <BriefcaseBusiness size={17} /> Provider Dashboard
@@ -174,6 +178,7 @@ export default function Navbar() {
                             <>
                                 <Link href="/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-orange-50"><UserRound size={17} /> My Profile</Link>
                                 <Link href="/saved" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-orange-50"><Heart size={17} /> Saved & Wishlist</Link>
+                                <Link href="/my-bookings" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-orange-50"><CalendarDays size={17} /> My Guide Requests</Link>
                                 {isProvider && <Link href="/provider" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-orange-50"><BriefcaseBusiness size={17} /> Provider Dashboard</Link>}
                                 <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left font-semibold text-red-600 hover:bg-red-50"><LogOut size={17} /> Logout</button>
                             </>

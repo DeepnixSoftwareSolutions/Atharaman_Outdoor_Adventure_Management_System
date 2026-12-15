@@ -37,6 +37,8 @@ import {
     useConfirm,
 } from '@/Contexts/ConfirmContext';
 
+import GuidePortfolioManager from '@/Components/Provider/GuidePortfolioManager';
+
 
 const LANGUAGE_OPTIONS = [
     'English',
@@ -75,6 +77,16 @@ const emptyForm = {
 
     experience_years: '',
 
+    availability_status: 'available',
+
+    max_group_size: '6',
+
+    sltda_license_number: '',
+
+    certifications_text: '',
+
+    included_services_text: '',
+
     latitude: '',
 
     longitude: '',
@@ -91,6 +103,12 @@ export default function GuideDashboard() {
 
     const confirm =
         useConfirm();
+
+    const [
+        locationSearch,
+        setLocationSearch,
+    ] =
+        useState('');
 
     const {
         auth,
@@ -279,6 +297,31 @@ export default function GuideDashboard() {
                             guideData.experience_years
                             ??
                             '',
+
+                        availability_status:
+                            guideData.availability_status
+                            ??
+                            'available',
+
+                        max_group_size:
+                            guideData.max_group_size
+                            ??
+                            '6',
+
+                        sltda_license_number:
+                            guideData.sltda_license_number
+                            ??
+                            '',
+
+                        certifications_text:
+                            Array.isArray(guideData.certifications)
+                                ? guideData.certifications.join(', ')
+                                : '',
+
+                        included_services_text:
+                            Array.isArray(guideData.included_services)
+                                ? guideData.included_services.join(', ')
+                                : '',
 
                         latitude:
                             guideData.latitude
@@ -590,6 +633,41 @@ export default function GuideDashboard() {
                 'experience_years',
                 form.experience_years,
             );
+
+            formData.append(
+                'availability_status',
+                form.availability_status || 'available',
+            );
+
+            if (form.max_group_size) {
+                formData.append(
+                    'max_group_size',
+                    form.max_group_size,
+                );
+            }
+
+            if (form.sltda_license_number?.trim()) {
+                formData.append(
+                    'sltda_license_number',
+                    form.sltda_license_number.trim(),
+                );
+            }
+
+            const certs = String(form.certifications_text ?? '')
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+            certs.forEach((cert, idx) => {
+                formData.append(`certifications[${idx}]`, cert);
+            });
+
+            const services = String(form.included_services_text ?? '')
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+            services.forEach((srv, idx) => {
+                formData.append(`included_services[${idx}]`, srv);
+            });
 
 
             formData.append(
@@ -1433,6 +1511,21 @@ export default function GuideDashboard() {
                     }
 
 
+                    {/* PORTFOLIO MANAGER: BOOKING REQUESTS, CALENDAR, HISTORY & GALLERY */}
+
+                    {
+                        guide
+                        &&
+                        !editing
+                        &&
+                        (
+                            <GuidePortfolioManager
+                                locations={locations}
+                            />
+                        )
+                    }
+
+
                     {/* FORM */}
 
                     {
@@ -1866,13 +1959,97 @@ export default function GuideDashboard() {
 
                                     <div className="mt-8">
 
+                                        {/* PORTFOLIO & AVAILABILITY FIELDS */}
+
+                                        <div className="mb-8 grid gap-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 md:grid-cols-3">
+                                            <label className="block">
+                                                <span className="text-xs font-black uppercase tracking-wider text-slate-600">
+                                                    Availability Status
+                                                </span>
+                                                <select
+                                                    value={form.availability_status || 'available'}
+                                                    onChange={e => updateField('availability_status', e.target.value)}
+                                                    className="mt-1.5 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                                >
+                                                    <option value="available">Available Now</option>
+                                                    <option value="on_tour">Currently on a Tour</option>
+                                                    <option value="unavailable">Unavailable</option>
+                                                </select>
+                                            </label>
+
+                                            <label className="block">
+                                                <span className="text-xs font-black uppercase tracking-wider text-slate-600">
+                                                    Max Group Size
+                                                </span>
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    max="50"
+                                                    value={form.max_group_size}
+                                                    onChange={e => updateField('max_group_size', e.target.value)}
+                                                    className="mt-1.5 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                                />
+                                            </label>
+
+                                            <label className="block">
+                                                <span className="text-xs font-black uppercase tracking-wider text-slate-600">
+                                                    SLTDA License No. (Optional)
+                                                </span>
+                                                <input
+                                                    type="text"
+                                                    placeholder="e.g. SLTDA-G-1024"
+                                                    value={form.sltda_license_number}
+                                                    onChange={e => updateField('sltda_license_number', e.target.value)}
+                                                    className="mt-1.5 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                                />
+                                            </label>
+
+                                            <label className="block md:col-span-3">
+                                                <span className="text-xs font-black uppercase tracking-wider text-slate-600">
+                                                    Certifications (comma-separated)
+                                                </span>
+                                                <input
+                                                    type="text"
+                                                    placeholder="SLTDA Licensed Guide, Wilderness First Aid, Wildlife Tracker"
+                                                    value={form.certifications_text}
+                                                    onChange={e => updateField('certifications_text', e.target.value)}
+                                                    className="mt-1.5 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                                />
+                                            </label>
+
+                                            <label className="block md:col-span-3">
+                                                <span className="text-xs font-black uppercase tracking-wider text-slate-600">
+                                                    Included Services (comma-separated)
+                                                </span>
+                                                <input
+                                                    type="text"
+                                                    placeholder="Custom Route Planning, First Aid Kit, Trail Photography, Camp Setup"
+                                                    value={form.included_services_text}
+                                                    onChange={e => updateField('included_services_text', e.target.value)}
+                                                    className="mt-1.5 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                                />
+                                            </label>
+                                        </div>
+
                                         <p className="font-black text-slate-900">
-                                            Locations You Serve
+                                            Locations You Serve ({form.location_ids.length} selected)
                                         </p>
 
                                         <p className="mt-1 text-sm text-slate-500">
-                                            These links can be used to prefer your Guide listing for specific destinations.
+                                            Select all destinations you guide. Your profile will be suggested to travellers on each of these destination pages.
                                         </p>
+
+                                        {locations.length > 0 && (
+                                            <div className="mt-3">
+                                                <input
+                                                    type="text"
+                                                    value={locationSearch}
+                                                    onChange={e => setLocationSearch(e.target.value)}
+                                                    placeholder="Search destinations by name or district..."
+                                                    className="w-full max-w-md rounded-xl border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                                />
+                                            </div>
+                                        )}
 
 
                                         {
@@ -1890,7 +2067,17 @@ export default function GuideDashboard() {
                                                     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 
                                                         {
-                                                            locations.map(
+                                                            locations
+                                                                .filter(loc => {
+                                                                    const q = locationSearch.trim().toLowerCase();
+                                                                    if (!q) return true;
+                                                                    return (
+                                                                        (loc.name ?? '').toLowerCase().includes(q)
+                                                                        || (loc.district ?? '').toLowerCase().includes(q)
+                                                                        || (loc.province ?? '').toLowerCase().includes(q)
+                                                                    );
+                                                                })
+                                                                .map(
                                                                 location => {
 
                                                                     const selected =

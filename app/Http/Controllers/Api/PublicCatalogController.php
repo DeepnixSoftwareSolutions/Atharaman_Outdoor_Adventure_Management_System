@@ -1411,6 +1411,19 @@ class PublicCatalogController extends Controller
                                 'id'
                             ),
 
+                    'trips' =>
+                        fn ($query) =>
+                            $query
+                                ->with([
+                                    'location:id,name,district',
+                                    'images',
+                                ])
+                                ->orderByDesc('trip_date'),
+
+                    'galleryPhotos' =>
+                        fn ($query) =>
+                            $query->latest(),
+
                     'reviews' =>
                         fn ($query) =>
                             $query
@@ -1483,6 +1496,9 @@ class PublicCatalogController extends Controller
                 ->findOrFail(
                     $id
                 );
+
+        $guide->setAttribute('booked_dates', $guide->bookedDateStrings());
+        $guide->setAttribute('blocked_dates', $guide->blockedDateStrings());
 
 
         /*
