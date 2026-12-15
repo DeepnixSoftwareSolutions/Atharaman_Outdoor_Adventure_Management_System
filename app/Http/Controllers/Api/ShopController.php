@@ -106,6 +106,11 @@ class ShopController extends Controller
                 'in:camping_gear,hiking_trekking,water_sports,photography,entertainment,general_travel',
             ],
 
+            'listing_type' => [
+                $creating ? 'nullable' : 'sometimes',
+                'in:rental,retail,both',
+            ],
+
             'description' => [
                 'nullable',
                 'string',
@@ -113,7 +118,15 @@ class ShopController extends Controller
             ],
 
             'rental_price_per_day' => [
-                $required,
+                'nullable',
+                'required_if:listing_type,rental,both',
+                'numeric',
+                'min:0',
+            ],
+
+            'retail_price' => [
+                'nullable',
+                'required_if:listing_type,retail,both',
                 'numeric',
                 'min:0',
             ],

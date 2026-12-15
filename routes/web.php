@@ -95,6 +95,17 @@ Route::get(
 )->name('vehicles.show');
 
 
+// Shops
+Route::get(
+    '/shops/{id}',
+    fn ($id) => Inertia::render(
+        'Public/ShopDetails',
+        [
+            'shopId' => (int) $id
+        ]
+    )
+)->name('shops.show');
+
 // Shop Items
 Route::get(
     '/shop-items',
