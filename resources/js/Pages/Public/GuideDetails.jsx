@@ -13,14 +13,21 @@ import {
 
 import {
     ArrowLeft,
+    Award,
     CalendarDays,
+    Camera,
+    CheckCircle2,
     ChevronLeft,
     ChevronRight,
     CircleDollarSign,
+    Compass,
     Languages,
     MapPin,
+    ShieldCheck,
     Star,
-    UserRound
+    UserRound,
+    Users,
+    X
 } from 'lucide-react';
 
 import {
@@ -34,7 +41,7 @@ import PublicLayout from '@/Layouts/PublicLayout';
 
 import LocationCard from '@/Components/Public/Catalog/LocationCard';
 
-import ListingInteractionPanel from '@/Components/Public/Interactions/ListingInteractionPanel';
+import GuideBookingRequestPanel from '@/Components/Public/Guides/GuideBookingRequestPanel';
 
 import ReviewSection from '@/Components/Public/Reviews/ReviewSection';
 
@@ -51,6 +58,12 @@ const fallbackHero =
 export default function GuideDetails({
     guideId
 }) {
+    const [
+        lightboxPhoto,
+        setLightboxPhoto
+    ] =
+        useState(null);
+
     const {
         auth
     } =
@@ -590,6 +603,27 @@ export default function GuideDetails({
                                     Local Expert
                                 </span>
 
+                                <span className={`rounded-full px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-white ${
+                                    guide.availability_status === 'unavailable'
+                                        ? 'bg-red-500'
+                                        : guide.availability_status === 'on_tour'
+                                            ? 'bg-amber-500'
+                                            : 'bg-emerald-500'
+                                }`}>
+                                    {guide.availability_status === 'unavailable'
+                                        ? 'Unavailable'
+                                        : guide.availability_status === 'on_tour'
+                                            ? 'Currently on a Tour'
+                                            : 'Available Now'}
+                                </span>
+
+                                {guide.sltda_license_number && (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-4 py-2 text-xs font-bold text-emerald-200 backdrop-blur-md">
+                                        <ShieldCheck size={14} />
+                                        SLTDA {guide.sltda_license_number}
+                                    </span>
+                                )}
+
 
                                 <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-md">
 
@@ -850,28 +884,220 @@ export default function GuideDetails({
                                 )
                             }
 
+
+                            {/* CERTIFICATIONS & INCLUDED SERVICES */}
+
+                            {((guide.certifications?.length > 0) || (guide.included_services?.length > 0) || guide.max_group_size) && (
+                                <section className="rounded-[2.5rem] border border-white bg-white p-8 shadow-xl md:p-10">
+                                    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className="rounded-2xl bg-emerald-100 p-4 text-emerald-600">
+                                                <Award size={26} />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-600">
+                                                    Credentials &amp; Tour Inclusions
+                                                </p>
+                                                <h2 className="mt-1 text-2xl font-black text-slate-900">
+                                                    Safety, Certifications &amp; Services
+                                                </h2>
+                                            </div>
+                                        </div>
+
+                                        {guide.max_group_size && (
+                                            <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-xs font-black text-slate-700">
+                                                <Users size={14} className="text-blue-600" />
+                                                Max Group: {guide.max_group_size} travellers
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {guide.certifications?.length > 0 && (
+                                        <div className="mb-6">
+                                            <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-400">
+                                                Certifications &amp; Licenses
+                                            </p>
+                                            <div className="flex flex-wrap gap-2.5">
+                                                {guide.certifications.map(cert => (
+                                                    <span
+                                                        key={cert}
+                                                        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800"
+                                                    >
+                                                        <ShieldCheck size={14} className="text-emerald-600" />
+                                                        {cert}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {guide.included_services?.length > 0 && (
+                                        <div>
+                                            <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-400">
+                                                What&apos;s Included With This Guide
+                                            </p>
+                                            <div className="flex flex-wrap gap-2.5">
+                                                {guide.included_services.map(service => (
+                                                    <span
+                                                        key={service}
+                                                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700"
+                                                    >
+                                                        <CheckCircle2 size={14} className="text-blue-600" />
+                                                        {service}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </section>
+                            )}
+
+
+                            {/* PAST GUIDED TRIPS / GUIDING HISTORY */}
+
+                            {guide.trips?.length > 0 && (
+                                <section className="rounded-[2.5rem] border border-white bg-white p-8 shadow-xl md:p-10">
+                                    <div className="mb-7 flex items-center gap-4">
+                                        <div className="rounded-2xl bg-indigo-100 p-4 text-indigo-600">
+                                            <Compass size={26} />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">
+                                                Guiding History
+                                            </p>
+                                            <h2 className="mt-1 text-3xl font-black text-slate-900">
+                                                Past Guided Expeditions
+                                            </h2>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-5 border-l-2 border-indigo-100 pl-6">
+                                        {guide.trips.map(trip => {
+                                            const thumb = trip.images?.[0]
+                                                ? resolveImageUrl(trip.images[0], null)
+                                                : null;
+
+                                            return (
+                                                <div
+                                                    key={trip.id}
+                                                    className="relative rounded-2xl border border-slate-100 bg-slate-50/70 p-5"
+                                                >
+                                                    <span className="absolute -left-[33px] top-6 h-3.5 w-3.5 rounded-full border-2 border-white bg-indigo-500 shadow" />
+
+                                                    <div className="flex flex-col gap-4 sm:flex-row">
+                                                        {thumb && (
+                                                            <img
+                                                                src={thumb}
+                                                                alt={trip.title}
+                                                                className="h-28 w-full shrink-0 rounded-xl object-cover sm:w-36"
+                                                            />
+                                                        )}
+
+                                                        <div className="flex-1">
+                                                            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-indigo-600">
+                                                                <span>{trip.trip_date}</span>
+                                                                <span>•</span>
+                                                                <span>{trip.duration_days} {trip.duration_days === 1 ? 'day' : 'days'}</span>
+                                                                {trip.group_size && (
+                                                                    <>
+                                                                        <span>•</span>
+                                                                        <span>{trip.group_size} travellers</span>
+                                                                    </>
+                                                                )}
+                                                            </div>
+
+                                                            <h3 className="mt-1 text-lg font-black text-slate-900">
+                                                                {trip.title}
+                                                            </h3>
+
+                                                            {trip.location && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => router.visit(`/locations/${trip.location.id}`)}
+                                                                    className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline"
+                                                                >
+                                                                    <MapPin size={12} />
+                                                                    {trip.location.name}
+                                                                </button>
+                                                            )}
+
+                                                            {trip.highlights && (
+                                                                <p className="mt-2 text-sm leading-6 text-slate-600">
+                                                                    {trip.highlights}
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </section>
+                            )}
+
+
+                            {/* ADVENTURE PHOTO GALLERY */}
+
+                            {guide.gallery_photos?.length > 0 && (
+                                <section className="rounded-[2.5rem] border border-white bg-white p-8 shadow-xl md:p-10">
+                                    <div className="mb-7 flex items-center gap-4">
+                                        <div className="rounded-2xl bg-amber-100 p-4 text-amber-600">
+                                            <Camera size={26} />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs font-black uppercase tracking-[0.2em] text-amber-600">
+                                                Adventure Portfolio
+                                            </p>
+                                            <h2 className="mt-1 text-3xl font-black text-slate-900">
+                                                Trail Photo Gallery
+                                            </h2>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                        {guide.gallery_photos.map(photo => (
+                                            <button
+                                                key={photo.id}
+                                                type="button"
+                                                onClick={() => setLightboxPhoto(photo)}
+                                                className="group relative overflow-hidden rounded-2xl bg-slate-100 text-left focus:outline-none"
+                                            >
+                                                <img
+                                                    src={resolveImageUrl(photo.image_url, fallbackHero)}
+                                                    alt={photo.caption ?? 'Guide gallery'}
+                                                    className="h-52 w-full object-cover transition duration-500 group-hover:scale-105"
+                                                />
+                                                {(photo.caption || photo.location_name) && (
+                                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3.5 text-white">
+                                                        {photo.location_name && (
+                                                            <p className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                                                                {photo.location_name}
+                                                            </p>
+                                                        )}
+                                                        {photo.caption && (
+                                                            <p className="line-clamp-2 text-xs font-semibold">
+                                                                {photo.caption}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+
                         </div>
 
 
-                        {/* RIGHT / CONTACT */}
+                        {/* RIGHT / CALENDAR & BOOKING REQUEST */}
 
                         <aside className="lg:col-span-4">
 
                             <div className="sticky top-24 space-y-6">
 
 
-                                <ListingInteractionPanel
-                                    entityType="guide"
-                                    entityId={
-                                        guide.id
-                                    }
-                                    title="Contact Guide"
-                                    contactOptions={
-                                        guide.contact_options
-                                        ??
-                                        {}
-                                    }
-                                />
+                                <GuideBookingRequestPanel guide={guide} />
 
 
                                 {
@@ -1003,6 +1229,45 @@ export default function GuideDetails({
                 </main>
 
             </div>
+
+            {lightboxPhoto && (
+                <div
+                    onClick={() => setLightboxPhoto(null)}
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+                >
+                    <div
+                        onClick={e => e.stopPropagation()}
+                        className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-3xl bg-slate-950 shadow-2xl"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setLightboxPhoto(null)}
+                            className="absolute right-4 top-4 z-10 rounded-full bg-black/60 p-2 text-white hover:bg-black"
+                        >
+                            <X size={20} />
+                        </button>
+                        <img
+                            src={resolveImageUrl(lightboxPhoto.image_url, fallbackHero)}
+                            alt={lightboxPhoto.caption ?? 'Gallery'}
+                            className="max-h-[78vh] w-full object-contain"
+                        />
+                        {(lightboxPhoto.caption || lightboxPhoto.location_name) && (
+                            <div className="p-5 text-white">
+                                {lightboxPhoto.location_name && (
+                                    <p className="text-xs font-black uppercase tracking-wider text-amber-400">
+                                        {lightboxPhoto.location_name}
+                                    </p>
+                                )}
+                                {lightboxPhoto.caption && (
+                                    <p className="mt-1 text-sm font-medium text-white/90">
+                                        {lightboxPhoto.caption}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
 
         </PublicLayout>
     );

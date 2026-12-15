@@ -88,6 +88,46 @@ class GuideController extends Controller
                 'max:80',
             ],
 
+            'availability_status' => [
+                'nullable',
+                'in:available,on_tour,unavailable',
+            ],
+
+            'max_group_size' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:50',
+            ],
+
+            'sltda_license_number' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+
+            'certifications' => [
+                'nullable',
+                'array',
+                'max:15',
+            ],
+
+            'certifications.*' => [
+                'string',
+                'max:100',
+            ],
+
+            'included_services' => [
+                'nullable',
+                'array',
+                'max:15',
+            ],
+
+            'included_services.*' => [
+                'string',
+                'max:100',
+            ],
+
             'latitude' => [
                 $required,
                 'numeric',

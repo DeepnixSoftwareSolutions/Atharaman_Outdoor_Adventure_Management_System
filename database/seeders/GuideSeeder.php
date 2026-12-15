@@ -3,6 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Guide;
+use App\Models\GuideGalleryPhoto;
+use App\Models\GuideTrip;
+use App\Models\GuideUnavailableDate;
 use App\Models\Location;
 use Database\Seeders\Concerns\SeedsResearchProviders;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -391,6 +394,20 @@ class GuideSeeder extends Seeder
                 ['business_profile_id' => $profile->id],
                 array_merge($data, [
                     'business_profile_id' => $profile->id,
+                    'availability_status' => 'available',
+                    'max_group_size' => 8,
+                    'sltda_license_number' => 'SLTDA-G-' . str_pad((string) (1000 + $profile->id), 4, '0', STR_PAD_LEFT),
+                    'certifications' => [
+                        'SLTDA Licensed Guide',
+                        'Wilderness First Aid',
+                        'Eco-Tourism Certified',
+                    ],
+                    'included_services' => [
+                        'Custom Route Planning',
+                        'First Aid Kit',
+                        'Local History & Wildlife Briefing',
+                        'Trail Photography Assistance',
+                    ],
                     'coordinates' => DB::raw(
                         "ST_SetSRID(ST_MakePoint({$lng}, {$lat}), 4326)::geography"
                     ),
@@ -403,11 +420,68 @@ class GuideSeeder extends Seeder
                 ->unique()
                 ->values();
 
-            $locationIds = Location::query()
+            $matchedLocations = Location::query()
                 ->whereIn('name', $names)
-                ->pluck('id');
+                ->get(['id', 'name']);
 
-            $guide->locations()->sync($locationIds);
+            $guide->locations()->sync($matchedLocations->pluck('id'));
+
+            // Seed realistic past guided trips (portfolio history)
+            foreach ($matchedLocations->take(2)->values() as $idx => $loc) {
+                GuideTrip::updateOrCreate(
+                    [
+                        'guide_id' => $guide->id,
+                        'title' => ($idx === 0 ? 'Sunrise Expedition at ' : 'Full-Day Guided Tour: ') . $loc->name,
+                    ],
+                    [
+                        'location_id' => $loc->id,
+                        'trip_date' => now()->subDays(18 + ($idx * 25))->format('Y-m-d'),
+                        'duration_days' => $idx === 0 ? 1 : 2,
+                        'group_size' => 4 + $idx,
+                        'highlights' => "Guided a group of adventurous travellers through {$loc->name} with scenic ridge viewpoints, safety briefing, and local cultural stops.",
+                    ]
+                );
+            }
+
+            // Seed adventure gallery photos
+            $gallerySeeds = [
+                [
+                    'image_url' => 'https://images.pexels.com/photos/2104152/pexels-photo-2104152.jpeg?auto=compress&cs=tinysrgb&w=1000',
+                    'caption' => 'Early morning mist over the highland trails',
+                    'location_name' => $matchedLocations->first()?->name ?? 'Sri Lanka Highlands',
+                ],
+                [
+                    'image_url' => 'https://images.pexels.com/photos/1271619/pexels-photo-1271619.jpeg?auto=compress&cs=tinysrgb&w=1000',
+                    'caption' => 'Group summit view after a scenic ridge trek',
+                    'location_name' => $matchedLocations->last()?->name ?? 'Central Province',
+                ],
+                [
+                    'image_url' => 'https://images.pexels.com/photos/2387873/pexels-photo-2387873.jpeg?auto=compress&cs=tinysrgb&w=1000',
+                    'caption' => 'Hidden waterfall stop along the guided route',
+                    'location_name' => $guide->location_label ?? 'Sri Lanka',
+                ],
+            ];
+
+            foreach ($gallerySeeds as $photo) {
+                GuideGalleryPhoto::updateOrCreate(
+                    [
+                        'guide_id' => $guide->id,
+                        'caption' => $photo['caption'],
+                    ],
+                    $photo
+                );
+            }
+
+            // Seed 2 upcoming blocked dates so the availability calendar looks alive
+            foreach ([5, 6] as $offsetDays) {
+                GuideUnavailableDate::updateOrCreate(
+                    [
+                        'guide_id' => $guide->id,
+                        'blocked_date' => now()->addDays($offsetDays + ($guide->id % 7))->format('Y-m-d'),
+                    ],
+                    ['reason' => 'Reserved for private expedition']
+                );
+            }
         }
     }
 }
