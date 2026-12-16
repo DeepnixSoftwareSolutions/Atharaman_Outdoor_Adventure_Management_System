@@ -44,6 +44,10 @@ const labels = {
     terrain_capability: 'Terrain Capability',
     rate_per_day: 'Rate Per Day',
     rate_per_km: 'Rate Per KM',
+    with_driver_rate_per_day: 'With Driver / Day',
+    with_driver_rate_per_km: 'With Driver / KM',
+    self_drive_rate_per_day: 'Self Drive / Day',
+    self_drive_rate_per_km: 'Self Drive / KM',
     passenger_capacity: 'Passenger Capacity',
 
     shop_name: 'Shop Name',

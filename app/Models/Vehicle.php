@@ -29,6 +29,10 @@ class Vehicle extends Model
 
         'rate_per_day',
         'rate_per_km',
+        'with_driver_rate_per_day',
+        'with_driver_rate_per_km',
+        'self_drive_rate_per_day',
+        'self_drive_rate_per_km',
 
         'passenger_capacity',
     ];
@@ -36,6 +40,10 @@ class Vehicle extends Model
     protected $casts = [
         'rate_per_day' => 'decimal:2',
         'rate_per_km' => 'decimal:2',
+        'with_driver_rate_per_day' => 'decimal:2',
+        'with_driver_rate_per_km' => 'decimal:2',
+        'self_drive_rate_per_day' => 'decimal:2',
+        'self_drive_rate_per_km' => 'decimal:2',
         'passenger_capacity' => 'integer',
     ];
 

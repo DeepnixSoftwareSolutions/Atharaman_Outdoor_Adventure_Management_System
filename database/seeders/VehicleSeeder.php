@@ -531,6 +531,44 @@ class VehicleSeeder extends Seeder
 
             unset($data['owner_name'], $data['owner_email'], $data['latitude'], $data['longitude']);
 
+            // Populate dual-rate fields and upgrade selected sedans, SUVs, and tuk-tuks to 'both'
+            if (in_array($data['vehicle_type'], ['sedan_car', 'suv_4x4', 'tuk_tuk'], true)) {
+                $baseDay = (float) ($data['rate_per_day'] ?? 8000);
+                $baseKm = (float) ($data['rate_per_km'] ?? 120);
+
+                if ($data['rental_type'] === 'with_driver') {
+                    $wdDay = $baseDay;
+                    $sdDay = round($baseDay * 0.72, -2);
+                    $wdKm = $baseKm;
+                    $sdKm = round($baseKm * 0.70, -1);
+                } else {
+                    $sdDay = $baseDay;
+                    $wdDay = round($baseDay * 1.40, -2);
+                    $sdKm = $baseKm;
+                    $wdKm = round($baseKm * 1.40, -1);
+                }
+
+                $data['rental_type'] = 'both';
+                $data['driver_name'] = $data['driver_name'] ?: 'Licensed Driver Available';
+                $data['pricing_model'] = 'both';
+                $data['with_driver_rate_per_day'] = $wdDay;
+                $data['with_driver_rate_per_km'] = $wdKm;
+                $data['self_drive_rate_per_day'] = $sdDay;
+                $data['self_drive_rate_per_km'] = $sdKm;
+                $data['rate_per_day'] = $sdDay;
+                $data['rate_per_km'] = $sdKm;
+            } elseif ($data['rental_type'] === 'with_driver') {
+                $data['with_driver_rate_per_day'] = $data['rate_per_day'];
+                $data['with_driver_rate_per_km'] = $data['rate_per_km'];
+                $data['self_drive_rate_per_day'] = null;
+                $data['self_drive_rate_per_km'] = null;
+            } else {
+                $data['self_drive_rate_per_day'] = $data['rate_per_day'];
+                $data['self_drive_rate_per_km'] = $data['rate_per_km'];
+                $data['with_driver_rate_per_day'] = null;
+                $data['with_driver_rate_per_km'] = null;
+            }
+
             Vehicle::updateOrCreate(
                 ['registration_number' => $data['registration_number']],
                 array_merge($data, [

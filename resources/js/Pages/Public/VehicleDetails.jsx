@@ -44,6 +44,11 @@ import {
     resolveImageUrl
 } from '@/Components/Public/Catalog/imageHelpers';
 
+import {
+    formatVehicleRentalType,
+    hasRateValue,
+} from '@/Components/Common/VehiclePricingFields';
+
 
 const fallbackHero =
     'https://images.pexels.com/photos/1119487/pexels-photo-1119487.jpeg?auto=compress&cs=tinysrgb&w=1600';
@@ -607,7 +612,7 @@ export default function VehicleDetails({
                                 <span className="rounded-full bg-emerald-500 px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-white">
 
                                     {
-                                        prettyValue(
+                                        formatVehicleRentalType(
                                             vehicle.rental_type
                                         )
                                     }
@@ -749,77 +754,77 @@ export default function VehicleDetails({
 
                             {/* PRICING */}
 
-                            <div className="mt-8 flex flex-wrap justify-center gap-8 lg:justify-start">
+                            {vehicle.rental_type === 'both' ? (
+                                <div className="mt-8 grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+                                    <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+                                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-300">
+                                            With Driver
+                                        </p>
+                                        <div className="mt-2 space-y-1">
+                                            {hasRateValue(vehicle.with_driver_rate_per_day) && (
+                                                <p className="text-xl font-black text-white">
+                                                    LKR {Number(vehicle.with_driver_rate_per_day).toLocaleString()}{' '}
+                                                    <span className="text-xs font-semibold text-white/70">/ day</span>
+                                                </p>
+                                            )}
+                                            {hasRateValue(vehicle.with_driver_rate_per_km) && (
+                                                <p className="text-base font-bold text-white/90">
+                                                    LKR {Number(vehicle.with_driver_rate_per_km).toLocaleString()}{' '}
+                                                    <span className="text-xs font-semibold text-white/70">/ km</span>
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
 
-
-                                {
-                                    hasDayRate
-                                    &&
-                                    (
-
+                                    <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+                                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300">
+                                            Self Drive
+                                        </p>
+                                        <div className="mt-2 space-y-1">
+                                            {hasRateValue(vehicle.self_drive_rate_per_day) && (
+                                                <p className="text-xl font-black text-white">
+                                                    LKR {Number(vehicle.self_drive_rate_per_day).toLocaleString()}{' '}
+                                                    <span className="text-xs font-semibold text-white/70">/ day</span>
+                                                </p>
+                                            )}
+                                            {hasRateValue(vehicle.self_drive_rate_per_km) && (
+                                                <p className="text-base font-bold text-white/90">
+                                                    LKR {Number(vehicle.self_drive_rate_per_km).toLocaleString()}{' '}
+                                                    <span className="text-xs font-semibold text-white/70">/ km</span>
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="mt-8 flex flex-wrap justify-center gap-8 lg:justify-start">
+                                    {hasDayRate && (
                                         <div>
-
                                             <p className="text-xs font-black uppercase tracking-[0.15em] text-cyan-300">
                                                 Rental / Day
                                             </p>
-
-
                                             <p className="mt-1 text-3xl font-black text-white">
-
-                                                LKR {
-                                                    Number(
-                                                        vehicle.rate_per_day
-                                                    ).toLocaleString()
-                                                }
-
+                                                LKR {Number(vehicle.rate_per_day).toLocaleString()}
                                             </p>
-
                                         </div>
-                                    )
-                                }
-
-
-                                {
-                                    hasKmRate
-                                    &&
-                                    (
-
+                                    )}
+                                    {hasKmRate && (
                                         <div>
-
                                             <p className="text-xs font-black uppercase tracking-[0.15em] text-cyan-300">
                                                 Rental / KM
                                             </p>
-
-
                                             <p className="mt-1 text-3xl font-black text-white">
-
-                                                LKR {
-                                                    Number(
-                                                        vehicle.rate_per_km
-                                                    ).toLocaleString()
-                                                }
-
+                                                LKR {Number(vehicle.rate_per_km).toLocaleString()}
                                             </p>
-
                                         </div>
-                                    )
-                                }
-
-
-                                {
-                                    !hasDayRate
-                                    &&
-                                    !hasKmRate
-                                    &&
-                                    (
-
+                                    )}
+                                    {!hasDayRate && !hasKmRate && (
                                         <p className="text-lg font-black text-white">
                                             Contact for pricing
                                         </p>
-                                    )
-                                }
-
-                            </div>
+                                    )}
+                                </div>
+                            )}
 
                         </motion.div>
 
@@ -924,9 +929,7 @@ export default function VehicleDetails({
                                         label="Rental Type"
                                         value={
                                             vehicle.rental_type
-                                                ? prettyValue(
-                                                    vehicle.rental_type
-                                                )
+                                                ? formatVehicleRentalType(vehicle.rental_type)
                                                 : 'Not specified'
                                         }
                                     />
@@ -1142,78 +1145,87 @@ export default function VehicleDetails({
                                     </div>
 
 
-                                    {
-                                        hasDayRate
-                                        &&
-                                        (
-
-                                            <div className="mt-5">
-
-                                                <p className="text-xs font-black uppercase tracking-wider text-slate-400">
-                                                    Per Day
+                                    {vehicle.rental_type === 'both' ? (
+                                        <div className="mt-5 space-y-5">
+                                            <div className="rounded-2xl border border-blue-100 bg-white p-4">
+                                                <p className="text-[11px] font-black uppercase tracking-wider text-blue-700">
+                                                    With Driver Rates
                                                 </p>
-
-
-                                                <p className="mt-1 text-3xl font-black text-slate-900">
-
-                                                    LKR {
-                                                        Number(
-                                                            vehicle.rate_per_day
-                                                        ).toLocaleString()
-                                                    }
-
-                                                </p>
-
+                                                <div className="mt-2.5 space-y-2">
+                                                    {hasRateValue(vehicle.with_driver_rate_per_day) && (
+                                                        <div className="flex items-baseline justify-between">
+                                                            <span className="text-xs font-bold text-slate-500">Per Day</span>
+                                                            <span className="text-xl font-black text-slate-900">
+                                                                LKR {Number(vehicle.with_driver_rate_per_day).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                    {hasRateValue(vehicle.with_driver_rate_per_km) && (
+                                                        <div className="flex items-baseline justify-between">
+                                                            <span className="text-xs font-bold text-slate-500">Per Km</span>
+                                                            <span className="text-lg font-black text-slate-900">
+                                                                LKR {Number(vehicle.with_driver_rate_per_km).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </div>
-                                        )
-                                    }
 
-
-                                    {
-                                        hasKmRate
-                                        &&
-                                        (
-
-                                            <div
-                                                className={
-                                                    hasDayRate
-                                                        ? 'mt-5 border-t border-cyan-100 pt-5'
-                                                        : 'mt-5'
-                                                }
-                                            >
-
-                                                <p className="text-xs font-black uppercase tracking-wider text-slate-400">
-                                                    Per Kilometre
+                                            <div className="rounded-2xl border border-emerald-100 bg-white p-4">
+                                                <p className="text-[11px] font-black uppercase tracking-wider text-emerald-700">
+                                                    Self Drive Rates
                                                 </p>
-
-
-                                                <p className="mt-1 text-3xl font-black text-slate-900">
-
-                                                    LKR {
-                                                        Number(
-                                                            vehicle.rate_per_km
-                                                        ).toLocaleString()
-                                                    }
-
-                                                </p>
-
+                                                <div className="mt-2.5 space-y-2">
+                                                    {hasRateValue(vehicle.self_drive_rate_per_day) && (
+                                                        <div className="flex items-baseline justify-between">
+                                                            <span className="text-xs font-bold text-slate-500">Per Day</span>
+                                                            <span className="text-xl font-black text-slate-900">
+                                                                LKR {Number(vehicle.self_drive_rate_per_day).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                    {hasRateValue(vehicle.self_drive_rate_per_km) && (
+                                                        <div className="flex items-baseline justify-between">
+                                                            <span className="text-xs font-bold text-slate-500">Per Km</span>
+                                                            <span className="text-lg font-black text-slate-900">
+                                                                LKR {Number(vehicle.self_drive_rate_per_km).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </div>
-                                        )
-                                    }
+                                        </div>
+                                    ) : (
+                                        <>
+                                            {hasDayRate && (
+                                                <div className="mt-5">
+                                                    <p className="text-xs font-black uppercase tracking-wider text-slate-400">
+                                                        Per Day
+                                                    </p>
+                                                    <p className="mt-1 text-3xl font-black text-slate-900">
+                                                        LKR {Number(vehicle.rate_per_day).toLocaleString()}
+                                                    </p>
+                                                </div>
+                                            )}
 
+                                            {hasKmRate && (
+                                                <div className={hasDayRate ? 'mt-5 border-t border-cyan-100 pt-5' : 'mt-5'}>
+                                                    <p className="text-xs font-black uppercase tracking-wider text-slate-400">
+                                                        Per Kilometre
+                                                    </p>
+                                                    <p className="mt-1 text-3xl font-black text-slate-900">
+                                                        LKR {Number(vehicle.rate_per_km).toLocaleString()}
+                                                    </p>
+                                                </div>
+                                            )}
 
-                                    {
-                                        !hasDayRate
-                                        &&
-                                        !hasKmRate
-                                        &&
-                                        (
-
-                                            <p className="mt-4 text-xl font-black text-slate-900">
-                                                Contact for pricing
-                                            </p>
-                                        )
-                                    }
+                                            {!hasDayRate && !hasKmRate && (
+                                                <p className="mt-4 text-xl font-black text-slate-900">
+                                                    Contact for pricing
+                                                </p>
+                                            )}
+                                        </>
+                                    )}
 
                                 </section>
 
