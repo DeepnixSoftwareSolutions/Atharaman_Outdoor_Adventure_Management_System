@@ -121,6 +121,14 @@ const RENTAL_TYPES = [
             'both',
 
         label:
+            'Both (With Driver & Self Drive)',
+    },
+
+    {
+        value:
+            'both',
+
+        label:
             'Both Options',
     },
 ];

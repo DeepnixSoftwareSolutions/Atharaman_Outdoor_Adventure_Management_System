@@ -38,6 +38,11 @@ import {
     useConfirm,
 } from '@/Contexts/ConfirmContext';
 
+import VehiclePricingFields, {
+    formatVehicleRentalType,
+    hasRateValue,
+} from '@/Components/Common/VehiclePricingFields';
+
 
 const VEHICLE_TYPES = [
     {
@@ -95,9 +100,19 @@ const emptyForm = {
 
     pricing_model: 'per_day',
 
+    use_day_rate: true,
+    use_km_rate: false,
     rate_per_day: '',
-
     rate_per_km: '',
+
+    use_wd_day: true,
+    use_wd_km: false,
+    use_sd_day: true,
+    use_sd_km: false,
+    with_driver_rate_per_day: '',
+    with_driver_rate_per_km: '',
+    self_drive_rate_per_day: '',
+    self_drive_rate_per_km: '',
 
     passenger_capacity: '',
 
@@ -427,6 +442,16 @@ export default function VehicleDashboard() {
                     ??
                     'per_day',
 
+                use_day_rate:
+                    hasRateValue(vehicle.rate_per_day)
+                    || vehicle.pricing_model === 'per_day'
+                    || vehicle.pricing_model === 'both',
+
+                use_km_rate:
+                    hasRateValue(vehicle.rate_per_km)
+                    || vehicle.pricing_model === 'per_km'
+                    || vehicle.pricing_model === 'both',
+
                 rate_per_day:
                     vehicle.rate_per_day
                     ??
@@ -434,6 +459,38 @@ export default function VehicleDashboard() {
 
                 rate_per_km:
                     vehicle.rate_per_km
+                    ??
+                    '',
+
+                use_wd_day:
+                    hasRateValue(vehicle.with_driver_rate_per_day),
+
+                use_wd_km:
+                    hasRateValue(vehicle.with_driver_rate_per_km),
+
+                use_sd_day:
+                    hasRateValue(vehicle.self_drive_rate_per_day),
+
+                use_sd_km:
+                    hasRateValue(vehicle.self_drive_rate_per_km),
+
+                with_driver_rate_per_day:
+                    vehicle.with_driver_rate_per_day
+                    ??
+                    '',
+
+                with_driver_rate_per_km:
+                    vehicle.with_driver_rate_per_km
+                    ??
+                    '',
+
+                self_drive_rate_per_day:
+                    vehicle.self_drive_rate_per_day
+                    ??
+                    '',
+
+                self_drive_rate_per_km:
+                    vehicle.self_drive_rate_per_km
                     ??
                     '',
 
@@ -591,9 +648,7 @@ export default function VehicleDashboard() {
 
 
             if (
-                form.rental_type
-                ===
-                'with_driver'
+                (form.rental_type === 'with_driver' || form.rental_type === 'both')
                 &&
                 form.driver_name
             ) {
@@ -634,31 +689,37 @@ export default function VehicleDashboard() {
             );
 
 
-            formData.append(
-                'pricing_model',
-                form.pricing_model,
-            );
-
-
-            if (
-                form.rate_per_day !== ''
-            ) {
-
+            if (form.pricing_model) {
                 formData.append(
-                    'rate_per_day',
-                    form.rate_per_day,
+                    'pricing_model',
+                    form.pricing_model,
                 );
             }
 
-
-            if (
-                form.rate_per_km !== ''
-            ) {
-
-                formData.append(
-                    'rate_per_km',
-                    form.rate_per_km,
-                );
+            if (form.rental_type === 'both') {
+                if (form.use_wd_day && hasRateValue(form.with_driver_rate_per_day)) {
+                    formData.append('with_driver_rate_per_day', form.with_driver_rate_per_day);
+                } else {
+                    formData.append('with_driver_rate_per_day', '');
+                }
+                if (form.use_wd_km && hasRateValue(form.with_driver_rate_per_km)) {
+                    formData.append('with_driver_rate_per_km', form.with_driver_rate_per_km);
+                } else {
+                    formData.append('with_driver_rate_per_km', '');
+                }
+                if (form.use_sd_day && hasRateValue(form.self_drive_rate_per_day)) {
+                    formData.append('self_drive_rate_per_day', form.self_drive_rate_per_day);
+                } else {
+                    formData.append('self_drive_rate_per_day', '');
+                }
+                if (form.use_sd_km && hasRateValue(form.self_drive_rate_per_km)) {
+                    formData.append('self_drive_rate_per_km', form.self_drive_rate_per_km);
+                } else {
+                    formData.append('self_drive_rate_per_km', '');
+                }
+            } else {
+                formData.append('rate_per_day', form.use_day_rate && hasRateValue(form.rate_per_day) ? form.rate_per_day : '');
+                formData.append('rate_per_km', form.use_km_rate && hasRateValue(form.rate_per_km) ? form.rate_per_km : '');
             }
 
 
@@ -745,82 +806,47 @@ export default function VehicleDashboard() {
 
 
             if (
-                form.rental_type
-                ===
-                'with_driver'
+                (form.rental_type === 'with_driver' || form.rental_type === 'both')
                 &&
                 !form.driver_name.trim()
             ) {
 
                 setError(
-                    'Enter the driver name for a Vehicle rented with a driver.',
+                    'Enter the driver name for a Vehicle available with a driver.',
                 );
 
                 return;
             }
 
+            if (form.rental_type === 'both') {
+                const hasWd =
+                    (form.use_wd_day && hasRateValue(form.with_driver_rate_per_day))
+                    || (form.use_wd_km && hasRateValue(form.with_driver_rate_per_km));
+                const hasSd =
+                    (form.use_sd_day && hasRateValue(form.self_drive_rate_per_day))
+                    || (form.use_sd_km && hasRateValue(form.self_drive_rate_per_km));
 
-            if (
-                !form.pricing_model
-            ) {
-
-                setError(
-                    'Select at least one pricing option.',
-                );
-
-                return;
-            }
-
-
-            if (
-                (
-                    form.pricing_model
-                    ===
-                    'per_day'
-                    ||
-                    form.pricing_model
-                    ===
-                    'both'
-                )
-                &&
-                (
-                    form.rate_per_day
-                    ===
-                    ''
-                )
-            ) {
-
-                setError(
-                    'Enter the rate per day for this pricing model.',
-                );
-
-                return;
-            }
-
-
-            if (
-                (
-                    form.pricing_model
-                    ===
-                    'per_km'
-                    ||
-                    form.pricing_model
-                    ===
-                    'both'
-                )
-                &&
-                (
-                    form.rate_per_km
-                    ===
-                    ''
-                )
-            ) {
-
-                setError(
-                    'Enter the rate per kilometre for this pricing model.',
-                );
-
-                return;
+                if (!hasWd) {
+                    setError('Select and enter at least one rate (Per Day or Per Km) for With Driver.');
+                    return;
+                }
+                if (!hasSd) {
+                    setError('Select and enter at least one rate (Per Day or Per Km) for Self Drive.');
+                    return;
+                }
+            } else {
+                if (!form.use_day_rate && !form.use_km_rate) {
+                    setError('Select at least one pricing option (Per Day or Per Km).');
+                    return;
+                }
+                if (form.use_day_rate && !hasRateValue(form.rate_per_day)) {
+                    setError('Enter the rate per day.');
+                    return;
+                }
+                if (form.use_km_rate && !hasRateValue(form.rate_per_km)) {
+                    setError('Enter the rate per kilometre.');
+                    return;
+                }
             }
 
 
@@ -1381,15 +1407,17 @@ export default function VehicleDashboard() {
                                                     With Driver
                                                 </option>
 
+                                                <option value="both">
+                                                    Both (With Driver &amp; Self Drive)
+                                                </option>
+
                                             </select>
 
                                         </Field>
 
 
                                         {
-                                            form.rental_type
-                                            ===
-                                            'with_driver'
+                                            (form.rental_type === 'with_driver' || form.rental_type === 'both')
                                             &&
                                             (
 
@@ -1524,260 +1552,16 @@ export default function VehicleDashboard() {
                                     </div>
 
 
-                                    <div className="mt-6 space-y-6">
-
-
-                                        {/* PRICING OPTIONS */}
-
-                                        <div>
-
-                                            <p className="text-sm font-black text-slate-700">
-                                                Pricing Options *
-                                            </p>
-
-
-                                            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-
-
-                                                {/* PER DAY */}
-
-                                                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={
-                                                            form.pricing_model === 'per_day'
-                                                            ||
-                                                            form.pricing_model === 'both'
-                                                        }
-                                                        onChange={
-                                                            event => {
-
-                                                                const perDay =
-                                                                    event.target.checked;
-
-                                                                const perKm =
-                                                                    form.pricing_model === 'per_km'
-                                                                    ||
-                                                                    form.pricing_model === 'both';
-
-
-                                                                let pricingModel =
-                                                                    '';
-
-
-                                                                if (
-                                                                    perDay
-                                                                    &&
-                                                                    perKm
-                                                                ) {
-
-                                                                    pricingModel =
-                                                                        'both';
-
-                                                                }
-                                                                else if (
-                                                                    perDay
-                                                                ) {
-
-                                                                    pricingModel =
-                                                                        'per_day';
-
-                                                                }
-                                                                else if (
-                                                                    perKm
-                                                                ) {
-
-                                                                    pricingModel =
-                                                                        'per_km';
-                                                                }
-
-
-                                                                updateField(
-                                                                    'pricing_model',
-                                                                    pricingModel,
-                                                                );
-                                                            }
-                                                        }
-                                                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                                    />
-
-
-                                                    <div>
-
-                                                        <p className="font-bold text-slate-800">
-                                                            Per Day
-                                                        </p>
-
-                                                        <p className="text-xs text-slate-500">
-                                                            Charge a fixed rental amount for each day.
-                                                        </p>
-
-                                                    </div>
-
-                                                </label>
-
-
-                                                {/* PER KM */}
-
-                                                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={
-                                                            form.pricing_model === 'per_km'
-                                                            ||
-                                                            form.pricing_model === 'both'
-                                                        }
-                                                        onChange={
-                                                            event => {
-
-                                                                const perKm =
-                                                                    event.target.checked;
-
-                                                                const perDay =
-                                                                    form.pricing_model === 'per_day'
-                                                                    ||
-                                                                    form.pricing_model === 'both';
-
-
-                                                                let pricingModel =
-                                                                    '';
-
-
-                                                                if (
-                                                                    perDay
-                                                                    &&
-                                                                    perKm
-                                                                ) {
-
-                                                                    pricingModel =
-                                                                        'both';
-
-                                                                }
-                                                                else if (
-                                                                    perDay
-                                                                ) {
-
-                                                                    pricingModel =
-                                                                        'per_day';
-
-                                                                }
-                                                                else if (
-                                                                    perKm
-                                                                ) {
-
-                                                                    pricingModel =
-                                                                        'per_km';
-                                                                }
-
-
-                                                                updateField(
-                                                                    'pricing_model',
-                                                                    pricingModel,
-                                                                );
-                                                            }
-                                                        }
-                                                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                                    />
-
-
-                                                    <div>
-
-                                                        <p className="font-bold text-slate-800">
-                                                            Per Kilometre
-                                                        </p>
-
-                                                        <p className="text-xs text-slate-500">
-                                                            Charge according to the distance travelled.
-                                                        </p>
-
-                                                    </div>
-
-                                                </label>
-
-                                            </div>
-
-                                        </div>
-
-
-                                        {/* PRICE INPUTS */}
-
-                                        <div className="grid gap-5 md:grid-cols-2">
-
-                                            {
-                                                (
-                                                    form.pricing_model === 'per_day'
-                                                    ||
-                                                    form.pricing_model === 'both'
-                                                )
-                                                &&
-                                                (
-
-                                                    <Field
-                                                        label="Rate per Day (LKR) *"
-                                                    >
-
-                                                        <input
-                                                            type="number"
-                                                            min="0"
-                                                            step="0.01"
-                                                            value={
-                                                                form.rate_per_day
-                                                            }
-                                                            onChange={
-                                                                event =>
-                                                                    updateField(
-                                                                        'rate_per_day',
-                                                                        event.target.value,
-                                                                    )
-                                                            }
-                                                            className={inputClass}
-                                                            required
-                                                        />
-
-                                                    </Field>
-                                                )
+                                    <div className="mt-6">
+                                        <VehiclePricingFields
+                                            form={form}
+                                            onChange={patch =>
+                                                setForm(previous => ({
+                                                    ...previous,
+                                                    ...patch,
+                                                }))
                                             }
-
-
-                                            {
-                                                (
-                                                    form.pricing_model === 'per_km'
-                                                    ||
-                                                    form.pricing_model === 'both'
-                                                )
-                                                &&
-                                                (
-
-                                                    <Field
-                                                        label="Rate per Kilometre (LKR) *"
-                                                    >
-
-                                                        <input
-                                                            type="number"
-                                                            min="0"
-                                                            step="0.01"
-                                                            value={
-                                                                form.rate_per_km
-                                                            }
-                                                            onChange={
-                                                                event =>
-                                                                    updateField(
-                                                                        'rate_per_km',
-                                                                        event.target.value,
-                                                                    )
-                                                            }
-                                                            className={inputClass}
-                                                            required
-                                                        />
-
-                                                    </Field>
-                                                )
-                                            }
-
-                                        </div>
-
+                                        />
                                     </div>
 
                                 </div>
@@ -2263,11 +2047,7 @@ function VehicleCard({
 
                     <Info
                         label="Rental Type"
-                        value={
-                            formatLabel(
-                                vehicle.rental_type,
-                            )
-                        }
+                        value={formatVehicleRentalType(vehicle.rental_type)}
                     />
 
 
@@ -2285,12 +2065,8 @@ function VehicleCard({
                     <Info
                         label="Driver"
                         value={
-                            vehicle.rental_type
-                            ===
-                            'with_driver'
-                                ? vehicle.driver_name
-                                    ||
-                                    'Not provided'
+                            (vehicle.rental_type === 'with_driver' || vehicle.rental_type === 'both')
+                                ? vehicle.driver_name || 'Available'
                                 : 'Self drive'
                         }
                     />
@@ -2306,48 +2082,49 @@ function VehicleCard({
                     />
 
 
-                    <Info
-                        label="Pricing Model"
-                        value={
-                            formatLabel(
-                                vehicle.pricing_model,
-                            )
-                        }
-                    />
-
-
-                    {
-                        hasDailyRate
-                        &&
-                        (
-
-                            <Info
-                                label="Rate / Day"
-                                value={
-                                    `LKR ${Number(
-                                        vehicle.rate_per_day,
-                                    ).toLocaleString()}`
-                                }
-                            />
-                        )
-                    }
-
-
-                    {
-                        hasKmRate
-                        &&
-                        (
-
-                            <Info
-                                label="Rate / Km"
-                                value={
-                                    `LKR ${Number(
-                                        vehicle.rate_per_km,
-                                    ).toLocaleString()}`
-                                }
-                            />
-                        )
-                    }
+                    {vehicle.rental_type === 'both' ? (
+                        <>
+                            {hasRateValue(vehicle.with_driver_rate_per_day) && (
+                                <Info
+                                    label="With Driver / Day"
+                                    value={`LKR ${Number(vehicle.with_driver_rate_per_day).toLocaleString()}`}
+                                />
+                            )}
+                            {hasRateValue(vehicle.with_driver_rate_per_km) && (
+                                <Info
+                                    label="With Driver / Km"
+                                    value={`LKR ${Number(vehicle.with_driver_rate_per_km).toLocaleString()}`}
+                                />
+                            )}
+                            {hasRateValue(vehicle.self_drive_rate_per_day) && (
+                                <Info
+                                    label="Self Drive / Day"
+                                    value={`LKR ${Number(vehicle.self_drive_rate_per_day).toLocaleString()}`}
+                                />
+                            )}
+                            {hasRateValue(vehicle.self_drive_rate_per_km) && (
+                                <Info
+                                    label="Self Drive / Km"
+                                    value={`LKR ${Number(vehicle.self_drive_rate_per_km).toLocaleString()}`}
+                                />
+                            )}
+                        </>
+                    ) : (
+                        <>
+                            {hasDailyRate && (
+                                <Info
+                                    label="Rate / Day"
+                                    value={`LKR ${Number(vehicle.rate_per_day).toLocaleString()}`}
+                                />
+                            )}
+                            {hasKmRate && (
+                                <Info
+                                    label="Rate / Km"
+                                    value={`LKR ${Number(vehicle.rate_per_km).toLocaleString()}`}
+                                />
+                            )}
+                        </>
+                    )}
 
 
                     <Info
