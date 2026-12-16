@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 
 class VehicleController extends Controller
@@ -56,7 +57,7 @@ class VehicleController extends Controller
 
             'rental_type' => [
                 $required,
-                'in:self_drive,with_driver',
+                'in:self_drive,with_driver,both',
             ],
 
             'driver_name' => [
@@ -88,7 +89,7 @@ class VehicleController extends Controller
             ],
 
             'pricing_model' => [
-                $required,
+                'nullable',
                 'in:per_day,per_km,both',
             ],
 
@@ -99,6 +100,30 @@ class VehicleController extends Controller
             ],
 
             'rate_per_km' => [
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
+            'with_driver_rate_per_day' => [
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
+            'with_driver_rate_per_km' => [
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
+            'self_drive_rate_per_day' => [
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
+            'self_drive_rate_per_km' => [
                 'nullable',
                 'numeric',
                 'min:0',
@@ -230,6 +255,7 @@ class VehicleController extends Controller
         $vehicle->business_profile_id =
             $profile->id;
 
+        $this->applyPricing($vehicle);
 
         $this
             ->listingService
@@ -313,6 +339,7 @@ class VehicleController extends Controller
                 ->toArray()
         );
 
+        $this->applyPricing($vehicle);
 
         if (
             isset(
@@ -573,6 +600,7 @@ class VehicleController extends Controller
         $vehicle->business_profile_id =
             $profile->id;
 
+        $this->applyPricing($vehicle);
 
         $this
             ->listingService
@@ -648,6 +676,7 @@ class VehicleController extends Controller
                 ->toArray()
         );
 
+        $this->applyPricing($vehicle);
 
         if (
             isset(
@@ -709,6 +738,96 @@ class VehicleController extends Controller
         ]);
     }
 
+
+    private function applyPricing(Vehicle $vehicle): void
+    {
+        $num = fn ($v) => ($v !== null && $v !== '') ? (float) $v : null;
+
+        if ($vehicle->rental_type === 'both') {
+            $wdDay = $num($vehicle->with_driver_rate_per_day);
+            $wdKm = $num($vehicle->with_driver_rate_per_km);
+            $sdDay = $num($vehicle->self_drive_rate_per_day);
+            $sdKm = $num($vehicle->self_drive_rate_per_km);
+
+            $errors = [];
+            if ($wdDay === null && $wdKm === null) {
+                $errors['with_driver_rate_per_day'] = [
+                    'Enter at least one rate (Per Day or Per Km) for With Driver.',
+                ];
+            }
+            if ($sdDay === null && $sdKm === null) {
+                $errors['self_drive_rate_per_day'] = [
+                    'Enter at least one rate (Per Day or Per Km) for Self Drive.',
+                ];
+            }
+            if (!empty($errors)) {
+                throw ValidationException::withMessages($errors);
+            }
+
+            $vehicle->with_driver_rate_per_day = $wdDay;
+            $vehicle->with_driver_rate_per_km = $wdKm;
+            $vehicle->self_drive_rate_per_day = $sdDay;
+            $vehicle->self_drive_rate_per_km = $sdKm;
+
+            $days = array_values(array_filter([$sdDay, $wdDay], fn ($v) => $v !== null));
+            $kms = array_values(array_filter([$sdKm, $wdKm], fn ($v) => $v !== null));
+
+            $vehicle->rate_per_day = !empty($days) ? min($days) : null;
+            $vehicle->rate_per_km = !empty($kms) ? min($kms) : null;
+            $vehicle->pricing_model =
+                (!empty($days) && !empty($kms))
+                    ? 'both'
+                    : (!empty($days) ? 'per_day' : 'per_km');
+
+            return;
+        }
+
+        if ($vehicle->rental_type === 'with_driver') {
+            $day = $num($vehicle->with_driver_rate_per_day) ?? $num($vehicle->rate_per_day);
+            $km = $num($vehicle->with_driver_rate_per_km) ?? $num($vehicle->rate_per_km);
+
+            if ($day === null && $km === null) {
+                throw ValidationException::withMessages([
+                    'rate_per_day' => ['Enter at least one rate (Per Day or Per Km).'],
+                ]);
+            }
+
+            $vehicle->rate_per_day = $day;
+            $vehicle->rate_per_km = $km;
+            $vehicle->with_driver_rate_per_day = $day;
+            $vehicle->with_driver_rate_per_km = $km;
+            $vehicle->self_drive_rate_per_day = null;
+            $vehicle->self_drive_rate_per_km = null;
+            $vehicle->pricing_model =
+                ($day !== null && $km !== null)
+                    ? 'both'
+                    : ($day !== null ? 'per_day' : 'per_km');
+
+            return;
+        }
+
+        // self_drive
+        $day = $num($vehicle->self_drive_rate_per_day) ?? $num($vehicle->rate_per_day);
+        $km = $num($vehicle->self_drive_rate_per_km) ?? $num($vehicle->rate_per_km);
+
+        if ($day === null && $km === null) {
+            throw ValidationException::withMessages([
+                'rate_per_day' => ['Enter at least one rate (Per Day or Per Km).'],
+            ]);
+        }
+
+        $vehicle->driver_name = null;
+        $vehicle->rate_per_day = $day;
+        $vehicle->rate_per_km = $km;
+        $vehicle->self_drive_rate_per_day = $day;
+        $vehicle->self_drive_rate_per_km = $km;
+        $vehicle->with_driver_rate_per_day = null;
+        $vehicle->with_driver_rate_per_km = null;
+        $vehicle->pricing_model =
+            ($day !== null && $km !== null)
+                ? 'both'
+                : ($day !== null ? 'per_day' : 'per_km');
+    }
 
     public function adminDestroy(
         int $id

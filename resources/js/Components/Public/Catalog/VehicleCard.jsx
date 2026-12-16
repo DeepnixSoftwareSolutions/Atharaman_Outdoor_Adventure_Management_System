@@ -17,6 +17,11 @@ import {
     ratingValue,
 } from './imageHelpers';
 
+import {
+    formatVehicleRentalType,
+    hasRateValue,
+} from '@/Components/Common/VehiclePricingFields';
+
 
 const fallback =
     'https://images.pexels.com/photos/11749471/pexels-photo-11749471.jpeg';
@@ -224,7 +229,7 @@ export default function VehicleCard({
 
 
                     {
-                        prettyValue(
+                        formatVehicleRentalType(
                             vehicle.rental_type,
                         )
                     }
@@ -323,28 +328,50 @@ export default function VehicleCard({
                 <div className="mt-auto flex items-end justify-between gap-4 border-t border-gray-50 pt-6">
 
                     <div>
+                        {vehicle.rental_type === 'both' ? (
+                            <div className="space-y-1.5">
+                                {(hasRateValue(vehicle.self_drive_rate_per_day) || hasRateValue(vehicle.self_drive_rate_per_km)) && (
+                                    <div>
+                                        <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
+                                            Self Drive
+                                        </p>
+                                        <p className="text-xs font-black text-gray-900">
+                                            {hasRateValue(vehicle.self_drive_rate_per_day)
+                                                ? `LKR ${Number(vehicle.self_drive_rate_per_day).toLocaleString()} / day`
+                                                : `LKR ${Number(vehicle.self_drive_rate_per_km).toLocaleString()} / km`}
+                                        </p>
+                                    </div>
+                                )}
+                                {(hasRateValue(vehicle.with_driver_rate_per_day) || hasRateValue(vehicle.with_driver_rate_per_km)) && (
+                                    <div>
+                                        <p className="text-[10px] font-black uppercase tracking-widest text-blue-600">
+                                            With Driver
+                                        </p>
+                                        <p className="text-xs font-black text-gray-900">
+                                            {hasRateValue(vehicle.with_driver_rate_per_day)
+                                                ? `LKR ${Number(vehicle.with_driver_rate_per_day).toLocaleString()} / day`
+                                                : `LKR ${Number(vehicle.with_driver_rate_per_km).toLocaleString()} / km`}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
+                                    {
+                                        hasDayRate
+                                            ? 'Rate Per Day'
+                                            : hasKmRate
+                                                ? 'Rate Per KM'
+                                                : 'Pricing'
+                                    }
+                                </p>
 
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-
-                            {
-                                hasDayRate
-                                    ? 'Rate Per Day'
-                                    : hasKmRate
-                                        ? 'Rate Per KM'
-                                        : 'Pricing'
-                            }
-
-                        </p>
-
-
-                        <p className="mt-1 font-black text-gray-900">
-
-                            {
-                                pricingText
-                            }
-
-                        </p>
-
+                                <p className="mt-1 font-black text-gray-900">
+                                    {pricingText}
+                                </p>
+                            </>
+                        )}
                     </div>
 
 
