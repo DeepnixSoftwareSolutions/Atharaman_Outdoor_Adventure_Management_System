@@ -77,8 +77,8 @@ export default function AboutUs() {
                         >
                             <img
                                 src="/images/atharaman_team_1.jpg"
-                                alt="ATHARAMAN team presenting the platform"
-                                className="aspect-[4/5] w-full object-cover object-[50%_62%]"
+                                alt="The university friend group behind ATHARAMAN"
+                                className="aspect-[4/5] w-full object-cover object-[50%_78%]"
                             />
                         </motion.div>
 
