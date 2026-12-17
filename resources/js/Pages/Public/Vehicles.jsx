@@ -656,7 +656,7 @@ export default function Vehicles() {
                                                 event.target.value
                                             )
                                     }
-                                    className="h-16 w-full cursor-pointer appearance-none rounded-[1.5rem] border border-gray-100 bg-gray-50/50 px-5 pr-12 font-bold text-gray-700 outline-none transition-all duration-300 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-500/10"
+                                    className="h-16 w-full cursor-pointer appearance-none rounded-[1.5rem] border border-gray-100 bg-gray-50/50 bg-none px-5 pr-12 font-bold text-gray-700 outline-none transition-all duration-300 [background-image:none] focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-500/10"
                                 >
 
                                     <option value="all">
@@ -716,7 +716,7 @@ export default function Vehicles() {
                                                 event.target.value
                                             )
                                     }
-                                    className="h-16 w-full cursor-pointer appearance-none rounded-[1.5rem] border border-gray-100 bg-gray-50/50 px-5 pr-12 font-bold text-gray-700 outline-none transition-all duration-300 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-500/10"
+                                    className="h-16 w-full cursor-pointer appearance-none rounded-[1.5rem] border border-gray-100 bg-gray-50/50 bg-none px-5 pr-12 font-bold text-gray-700 outline-none transition-all duration-300 [background-image:none] focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-500/10"
                                 >
 
                                     {
