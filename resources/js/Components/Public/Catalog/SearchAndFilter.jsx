@@ -74,7 +74,7 @@ export default function SearchAndFilter({
                                         event.target.value
                                     )
                             }
-                            className="w-full cursor-pointer appearance-none rounded-[1.5rem] border border-gray-100 bg-gray-50/50 py-4 pl-14 pr-12 font-bold text-gray-700 outline-none transition-all duration-300 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                            className="w-full cursor-pointer appearance-none rounded-[1.5rem] border border-gray-100 bg-gray-50/50 bg-none py-4 pl-14 pr-12 font-bold text-gray-700 outline-none transition-all duration-300 [background-image:none] focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
                         >
 
                             <option value="all">
